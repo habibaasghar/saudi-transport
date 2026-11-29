@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { changeQuotationStatus, changeStatus, emailQuotation, saveNote, saveQuotation, type ActionState } from "./actions";
+import { changeQuotationStatus, changeStatus, emailQuotation, requestReview, saveNote, saveQuotation, type ActionState } from "./actions";
 import { INQUIRY_STATUSES, statusLabel } from "@/lib/quotation";
 
 function Msg({ s }: { s: ActionState }) {
@@ -89,6 +89,20 @@ export function SendQuoteButton({ quotationId, email, sent }: { quotationId: str
       <input type="hidden" name="quotationId" value={quotationId} />
       <input type="hidden" name="attempt" value={attempt} />
       <button className="btn" disabled={pending || !!s.ok}>{pending ? "Sending…" : sent ? "Email again" : "Email to customer"}</button>
+      <Msg s={s} />
+    </form>
+  );
+}
+
+/** Opens the prepared WhatsApp message in a new tab (inside the click, so it is not blocked) and logs the request. */
+export function ReviewRequestButton({ id, href, asked }: { id: string; href: string; asked: boolean }) {
+  const [s, act, pending] = useActionState(requestReview, {});
+  return (
+    <form action={act} className="inline">
+      <input type="hidden" name="id" value={id} />
+      <button className="btn wa" disabled={pending} onClick={() => window.open(href, "_blank", "noopener,noreferrer")}>
+        {asked ? "Open the review message again" : "Ask for a review on WhatsApp"}
+      </button>
       <Msg s={s} />
     </form>
   );

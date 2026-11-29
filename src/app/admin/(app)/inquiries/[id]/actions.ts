@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/server/auth/session";
-import { addNote, createQuotation, getQuotation, markQuotationSent, setInquiryStatus, setQuotationStatus } from "@/server/services/crm";
+import { addNote, createQuotation, getQuotation, logReviewRequest, markQuotationSent, setInquiryStatus, setQuotationStatus } from "@/server/services/crm";
 import { sendQuotationEmail } from "@/server/email/quotation-email";
 import { checkValidity, INQUIRY_STATUSES, quotationInput } from "@/lib/quotation";
 
@@ -28,6 +28,19 @@ export async function changeStatus(_: ActionState, form: FormData): Promise<Acti
   }
   revalidatePath(path(id.data));
   return { ok: "Status updated." };
+}
+
+export async function requestReview(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin();
+  const id = uuid.safeParse(form.get("id"));
+  if (!id.success) return { error: "Unknown inquiry." };
+  try {
+    await logReviewRequest(id.data, me);
+  } catch {
+    return { error: "WhatsApp opened, but the request could not be logged." };
+  }
+  revalidatePath(path(id.data));
+  return { ok: "Logged. Send the message in the WhatsApp tab that opened." };
 }
 
 export async function saveNote(_: ActionState, form: FormData): Promise<ActionState> {

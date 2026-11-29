@@ -43,6 +43,11 @@ export async function setInquiryStatus(id: string, status: InquiryStatus, actor:
   });
 }
 
+/** Records that the admin opened the post-trip review message on WhatsApp, so the customer is asked only once. */
+export async function logReviewRequest(id: string, actor: Actor) {
+  await db().insert(schema.inquiryActivities).values({ inquiryId: id, actorId: actor.id, type: "review_request", summary: "Review request opened on WhatsApp" });
+}
+
 export async function addNote(id: string, body: string, actor: Actor) {
   await db().transaction(async (tx) => {
     await tx.insert(schema.inquiryMessages).values({ inquiryId: id, direction: "internal", channel: "note", body, authorId: actor.id });

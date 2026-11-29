@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { getInquiry } from "@/server/services/crm";
 import { fleetCategories, otherVehicleValue } from "@/content/fleet";
 import { addDays, DEFAULT_EXCLUSIONS, DEFAULT_INCLUSIONS, ksaToday, money, statusLabel } from "@/lib/quotation";
-import { NoteForm, QuotationForm, QuoteStatusButtons, SendQuoteButton, StatusForm } from "./forms";
+import { NoteForm, QuotationForm, QuoteStatusButtons, ReviewRequestButton, SendQuoteButton, StatusForm } from "./forms";
+import { REVIEW_ACTIVITY, reviewRequestDue, reviewRequestHref, reviewRequestMessage } from "@/lib/review-request";
+import { COMPANY } from "@/config/company";
 
 const ksa = (d: Date) => d.toLocaleString("en-GB", { timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "short" });
 
@@ -21,6 +23,9 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
   const created = d.activities.find((a) => a.type === "created");
   const attribution = (created?.meta as { attribution?: Record<string, string> } | null)?.attribution;
   const vehicles = fleetCategories.map((v) => v.value);
+  const reviewDue = reviewRequestDue(i, today);
+  const reviewAsked = d.activities.find((a) => a.type === REVIEW_ACTIVITY);
+  const reviewHref = reviewRequestHref(c.phone, reviewRequestMessage({ name: c.name, locale: i.locale, reviewsUrl: COMPANY.reviewsUrl }));
 
   return (
     <>
@@ -109,6 +114,16 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
               <ul className="plain">{d.previous.map((p) => <li key={p.id}><a href={`/admin/inquiries/${p.id}/`}>{p.reference}</a> · {statusLabel(p.status)} · {ksa(p.createdAt)}</li>)}</ul>
             </>}
           </section>
+          {reviewDue && (
+            <section className="card">
+              <h2>Ask for a review</h2>
+              <p className="muted">
+                {reviewAsked ? `Asked ${ksa(reviewAsked.createdAt)}. Ask only once; open it again only if the message was not sent.` : "The trip date has passed. Send one short thank-you with a review link. Never offer anything in return for a review."}
+              </p>
+              {!COMPANY.reviewsUrl && <p className="hint">No review link yet: the message asks for feedback by reply. Add reviewsUrl in src/config/company.ts once a public review profile exists.</p>}
+              {reviewHref ? <ReviewRequestButton id={i.id} href={reviewHref} asked={!!reviewAsked} /> : <p className="hint">No usable WhatsApp number on this inquiry.</p>}
+            </section>
+          )}
           <section className="card">
             <h2>Status</h2>
             <StatusForm id={i.id} status={i.status} />
