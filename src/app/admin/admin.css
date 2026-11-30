@@ -45,3 +45,9 @@ label{display:grid;gap:4px;font-size:.88rem;font-weight:600}
 .notes li{border-top:1px solid var(--line);padding-top:8px}.notes p{margin:4px 0 0}
 details summary{cursor:pointer;margin-top:8px}
 @media(max-width:900px){.detail{grid-template-columns:1fr}.dl div{grid-template-columns:1fr;gap:0}}
+/* Transport partners */
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e2e8f0;border:1px solid #cbd5e1;margin-right:4px;vertical-align:middle}.dot.on{background:#16a34a;border-color:#15803d}
+.check-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}.check-row .ok,.check-row .err{grid-column:1/-1;margin:0}
+.badge.p-approved{background:#dcfce7;color:#14532d}.badge.p-rejected,.badge.p-suspended{background:#fee2e2;color:#7f1d1d}.badge.p-documents_required{background:#fef3c7;color:#78350f}.badge.p-new{background:#e0f2fe;color:#075985}
+.photos{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.photos li{display:grid;gap:4px}.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f1f5f9}
+.btn.danger{background:#b91c1c}

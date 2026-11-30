@@ -11,14 +11,14 @@ export type AckEmailData = {
   vehicle?: string; bags?: string; returnTrip?: string;
 };
 
-type Rendered = { subject: string; html: string; text: string };
+export type Rendered = { subject: string; html: string; text: string };
 
 // Brand palette (SEO-RULES.md baseline): midnight navy, sky blue, ice blue.
 const NAVY = "#0B1F3A";
 const SKY = "#38BDF8";
 const ICE = "#EAF6FF";
 
-function layout(opts: { title: string; bodyHtml: string; rtl?: boolean }) {
+export function layout(opts: { title: string; bodyHtml: string; rtl?: boolean }) {
   const dir = opts.rtl ? "rtl" : "ltr";
   return `<!doctype html><html lang="${opts.rtl ? "ar" : "en"}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(opts.title)}</title></head>
 <body style="margin:0;background:${ICE};font-family:Segoe UI,Arial,sans-serif;color:${NAVY};direction:${dir}">
@@ -30,7 +30,7 @@ function layout(opts: { title: string; bodyHtml: string; rtl?: boolean }) {
 </table></td></tr></table></body></html>`;
 }
 
-const row = (k: string, v: string | number) =>
+export const row = (k: string, v: string | number) =>
   `<tr><td style="padding:6px 12px 6px 0;color:#4a5b70;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0"><b>${esc(v)}</b></td></tr>`;
 
 /**

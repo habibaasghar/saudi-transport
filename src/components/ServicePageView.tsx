@@ -28,6 +28,7 @@ import { PriceFrom } from "./PriceFrom";
 import { VehicleRoutes } from "./VehicleRoutes";
 import { vehicleRoutes } from "@/content/vehicle-pages";
 import { TrustDetails } from "./TrustDetails";
+import { partnerCtaFor, PARTNER_PATHS } from "@/content/partners";
 
 type Table = { h: string; head: string[]; rows: string[][] };
 
@@ -301,6 +302,15 @@ export async function ServicePageView({ page, locale }: { page: ServicePage; loc
         </section>
 
         {heavy ? <HeavyQuoteSection locale={locale} service={page.heavyService} topic={c.h1} prefill={prefill} /> : <QuoteSection locale={locale} defaultService={page.service} topic={c.h1} prefill={prefill} vehicle={vehicleRoutes[page.path]?.formValue} />}
+        {(() => {
+          // Supply-side CTA, deliberately small and after the customer form: the page keeps its customer intent.
+          const cta = partnerCtaFor(page.path, page.heavyService);
+          return cta ? (
+            <aside className="partner-cta" aria-label={locale === "ar" ? "الشراكة" : "Partnership"}>
+              <p className="wrap">{cta[locale]} <Link href={`/${PARTNER_PATHS[cta.track]}`}>{locale === "ar" ? cta.linkAr : cta.linkEn} <span className="arrow" aria-hidden>→</span></Link></p>
+            </aside>
+          ) : null;
+        })()}
         <p className="wrap svc-reviewed">{t("reviewed")}: <time dateTime={page.updated}>{page.updated}</time></p>
       </main>
       <Footer locale={locale} switchHref={href(page.path)} />

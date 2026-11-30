@@ -3,7 +3,7 @@ import { requireAdmin } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
 
-const nav = [["/admin/dashboard", "Dashboard"], ["/admin/inquiries", "Inquiries"]] as const;
+const nav = [["/admin/dashboard", "Dashboard"], ["/admin/inquiries", "Inquiries"], ["/admin/partners", "Transport partners"]] as const;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireAdmin();

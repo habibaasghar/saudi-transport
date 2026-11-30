@@ -200,3 +200,6 @@ export const quotations = pgTable("quotations", {
   index("quotations_inquiry_idx").on(t.inquiryId, t.createdAt),
   check("quotations_amount_chk", sql`${t.amount} > 0`),
 ]).enableRLS();
+
+/** Partner network tables live in their own file (see partner-schema.ts). */
+export * from "./partner-schema";

@@ -97,6 +97,8 @@ export async function Footer({ locale, switchHref = "/" }: { locale: Locale; swi
               <li><Link href="/privacy-policy">{t("privacy")}</Link></li>
               <li><Link href="/terms-and-conditions">{t("terms")}</Link></li>
               <li><Link href="/contact">{t("contactPage")}</Link></li>
+              <li><Link href="/heavy-transport-partner-registration">{locale === "ar" ? "انضم كشريك نقل ثقيل" : "Heavy transport partners"}</Link></li>
+              <li><Link href="/transport-partner-registration">{locale === "ar" ? "سجّل مركبتك كشريك" : "Become a transport partner"}</Link></li>
             </ul>
             <h2>{t("language")}</h2>
             <ul>

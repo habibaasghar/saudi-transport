@@ -2,6 +2,7 @@ import { pages } from "@/content/registry";
 import { pageUrl, SITE_URL } from "@/lib/site";
 import { blogPosts } from "@/content/blog/posts";
 import { legalPages } from "@/content/legal";
+import { PARTNER_PATHS, partnerPages } from "@/content/partners";
 
 export const dynamic = "force-static";
 
@@ -53,6 +54,10 @@ ${guides}
 
 ## About, contact and policies
 ${(["en", "ar"] as const).flatMap((l) => legalPages.map((p) => `- [${p.copy[l].nav}](${pageUrl(l, p.slug)})`)).join("\n")}
+
+## Transport partners (vehicle owners and companies, not job seekers)
+RideSaudi works with independent vehicle owners and transport companies. Owners of lowbeds, flatbeds, equipment carriers, recovery trucks and passenger vehicles can apply; every application is verified by hand, partners quote their own price, terms are agreed before any job, and no jobs or income are guaranteed.
+${(["en", "ar"] as const).flatMap((l) => (["heavy", "passenger"] as const).map((k) => `- [${partnerPages[k][l].nav}](${pageUrl(l, PARTNER_PATHS[k])})`)).join("\n")}
 
 ## Services (English)
 ${section("en")}

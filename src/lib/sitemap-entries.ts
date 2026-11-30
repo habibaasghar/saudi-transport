@@ -4,7 +4,8 @@ import { blogHubs } from "@/content/blog/hubs";
 import { legalPages } from "@/content/legal";
 import { routing, type Locale } from "@/i18n/routing";
 import { localeUrl, pageUrl, SITE_URL } from "@/lib/site";
-import { getImage, images } from "@/content/images";
+import { getImage, images, vehicles } from "@/content/images";
+import { PARTNER_PATHS, PARTNERS_UPDATED } from "@/content/partners";
 
 /**
  * Single source for every canonical, indexable URL (both languages, with hreflang alternates).
@@ -44,6 +45,8 @@ export function sitemapEntries(): SitemapEntry[] {
     ...blogHubs.map((h) => ({ path: `blog/${h.slug}`, updated: latest([h.updated, ...blogPosts.filter((b) => b.cluster === h.slug).map((b) => b.updated)]), urlFor: (l: Locale) => pageUrl(l, `blog/${h.slug}`), image: h.hero?.src })),
     ...blogPosts.map((b) => ({ path: `blog/${b.slug}`, updated: b.updated, urlFor: (l: Locale) => pageUrl(l, `blog/${b.slug}`), image: b.hero?.src })),
     ...legalPages.map((p) => ({ path: p.slug, updated: p.updated, urlFor: (l: Locale) => pageUrl(l, p.slug) })),
+    { path: PARTNER_PATHS.heavy, updated: PARTNERS_UPDATED, urlFor: (l: Locale) => pageUrl(l, PARTNER_PATHS.heavy), image: getImage("services/recovery-heavy-transport/lowbed-transport")?.src },
+    { path: PARTNER_PATHS.passenger, updated: PARTNERS_UPDATED, urlFor: (l: Locale) => pageUrl(l, PARTNER_PATHS.passenger), image: vehicles.yukon.src },
   ];
   return items.flatMap((it) =>
     routing.locales.map((l) => ({ group: groupOf(it.path), locale: l, url: it.urlFor(l), lastmod: it.updated, alternates: alternates(it.urlFor), ...(it.image ? { image: `${SITE_URL}${it.image}` } : {}) })),

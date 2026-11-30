@@ -27,9 +27,17 @@ export function Analytics() {
           a.dataset.waBase ??= href;
           a.href = hero?.href ?? a.dataset.waBase;
         }
+        // On the partner registration pages a WhatsApp tap is supply-side intent, never a customer lead.
+        if (window.location.pathname.includes("partner-registration")) {
+          // The floating, header and footer buttons carry the customer message; on partner pages use the partner one.
+          const partnerWa = document.querySelector<HTMLAnchorElement>("main a[data-partner-wa]");
+          if (partnerWa && a !== partnerWa && !a.closest("main")) { a.dataset.waBase ??= href; a.href = partnerWa.href; }
+          track("partner_whatsapp_click", { location: where, language: document.documentElement.lang });
+          return;
+        }
         track("whatsapp_click", { location: where, service: heavy ? `heavy_${heavy}` : "passenger", language: document.documentElement.lang });
       }
-      else if (href.startsWith("tel:")) track("phone_click", { location: where });
+      else if (href.startsWith("tel:")) track(window.location.pathname.includes("partner-registration") ? "partner_phone_click" : "phone_click", { location: where });
       else if (href.startsWith("mailto:")) track("email_click", { location: where });
     };
     // phone_copy: someone copied the WhatsApp number (we take no voice calls, so copying it is contact intent). Only a flag is sent.

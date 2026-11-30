@@ -18,3 +18,4 @@ Key non-negotiables (details in SEO-RULES.md):
 ## No driver job pages
 - No driver job, driver recruitment, "become a driver", or driver inquiry pages will be built. No job-seeker content, forms, nav links, sitemap entries or database tables for driver applications.
 - Customer-facing "private car with driver" pages are fine; job-seeker intent (e.g. "مطلوب سائق خاص") is excluded.
+- Exception approved by the owner on 2026-11-30: the two **transport partner registration** pages (`/{en,ar}/heavy-transport-partner-registration/`, `/{en,ar}/transport-partner-registration/`) for vehicle owners, operators and fleets (B2B subcontractors). Every application must declare at least one vehicle the applicant owns or is authorised to operate. Never promise jobs, salary or income, never use JobPosting schema, and do not target "driver job" keywords. Details: docs/partners/PARTNER_SYSTEM_REPORT.md.

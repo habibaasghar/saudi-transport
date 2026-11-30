@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { WhatsAppIcon } from "./Icons";
 import { track } from "@/lib/analytics";
 
@@ -21,33 +22,36 @@ type Props = {
  */
 export function FloatingWhatsApp({ href, label, aria, locale, bar }: Props) {
   const [hidden, setHidden] = useState(false);
+  // Partner registration pages: the bar leads to the application form (#apply), never to the customer quote form.
+  const partner = (usePathname() ?? "").includes("partner-registration");
+  const target = partner ? "apply" : "quote";
 
   useEffect(() => {
-    const el = document.getElementById("quote");
+    const el = document.getElementById(target);
     if (!el || typeof IntersectionObserver === "undefined") return;
     // Hide once the quote section reaches the top 65% of the screen. A ratio threshold would fail on
     // phones, where the section is taller than the screen and 15% of it never fits in view.
     const io = new IntersectionObserver(([e]) => setHidden(e.isIntersecting), { rootMargin: "0px 0px -35% 0px", threshold: 0 });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [target]);
 
   // Heavy transport pages carry their own pre-filled message (vehicle, weight, locations): use it here too.
   const applyHeavyMessage = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.currentTarget.href = document.querySelector<HTMLAnchorElement>("main a[data-wa-heavy]")?.href ?? href;
+    e.currentTarget.href = document.querySelector<HTMLAnchorElement>("main a[data-wa-heavy], main a[data-partner-wa]")?.href ?? href;
   };
 
   // Pages without a quote section (contact, legal) send the visitor to the homepage form.
-  const quoteHref = `/${locale}/#quote`;
+  const quoteHref = partner ? "#apply" : `/${locale}/#quote`;
   const onQuote = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    track("quote_cta_click", { location: "sticky_bar", language: locale });
-    const el = document.getElementById("quote");
+    track(partner ? "partner_cta_click" : "quote_cta_click", { location: "sticky_bar", language: locale });
+    const el = document.getElementById(target);
     if (!el) return;
     e.preventDefault();
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     // Go straight to the form: on phones the section intro sits a full screen above it.
     (el.querySelector("form") ?? el).scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    history.replaceState(null, "", "#quote");
+    history.replaceState(null, "", `#${target}`);
     // Move focus into the form so keyboard and screen-reader users land in the right place.
     el.querySelector<HTMLElement>("select, input")?.focus({ preventScroll: true });
   };
@@ -67,7 +71,7 @@ export function FloatingWhatsApp({ href, label, aria, locale, bar }: Props) {
         <span className="wa-float__label">{label}</span>
       </a>
       <nav className={`sticky-bar${hidden ? " sticky-bar--hidden" : ""}`} aria-label={bar.aria} aria-hidden={hidden || undefined}>
-        <a href={quoteHref} className="sticky-bar__quote" onClick={onQuote} tabIndex={hidden ? -1 : 0}>{bar.quote}</a>
+        <a href={quoteHref} className="sticky-bar__quote" onClick={onQuote} tabIndex={hidden ? -1 : 0}>{partner ? (locale === "ar" ? "قدّم طلبك" : "Apply now") : bar.quote}</a>
         <a href={href} onClick={applyHeavyMessage} className="sticky-bar__wa" target="_blank" rel="noopener noreferrer" aria-label={aria} tabIndex={hidden ? -1 : 0}>
           <WhatsAppIcon className="sticky-bar__icon" />
           <span>{bar.whatsapp}</span>

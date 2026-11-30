@@ -16,8 +16,8 @@ const U = "2026-11-19";
 
 export const privacyPolicy: LegalPage = {
   slug: "privacy-policy",
-  // Bumped separately from U: the policy now mentions stored attribution data (how the visitor arrived).
-  updated: "2026-11-21",
+  // Bumped separately from U: 2026-11-21 stored attribution data; 2026-11-30 transport partner applications.
+  updated: "2026-11-30",
   copy: {
     en: {
       nav: "Privacy Policy",
@@ -65,6 +65,10 @@ export const privacyPolicy: LegalPage = {
             "Technology providers: companies that host the website, store enquiries and send our notification emails act on our behalf and may process data on servers outside Saudi Arabia.",
             "Authorities: where the law requires us to disclose information, or to protect the rights and safety of customers, drivers and others.",
           ],
+        },
+        {
+          h: "Transport partner applications",
+          p: ["If you apply to become a RideSaudi transport partner, we collect what we need to assess the application: your name, WhatsApp and other contact details, city, company details if you give them, the vehicles or equipment you operate (including plate numbers if you enter them), your operating areas, your rates, and the photos and documents you upload. We use them only to verify your application, decide whether to offer you jobs and contact you about partnership. Photos and documents are kept in private storage that only authorised RideSaudi staff can open; they are never published and are not given to customers. Your rates are never shown to customers. If an application is not approved, or you ask us to, we delete the application and its files unless the law requires us to keep them."],
         },
         {
           h: "Analytics and cookies",
@@ -149,6 +153,10 @@ export const privacyPolicy: LegalPage = {
             "مزوّدو التقنية: شركات تستضيف الموقع وتحفظ الطلبات وترسل رسائل التنبيه البريدية نيابة عنا، وقد تعالج البيانات على خوادم خارج المملكة.",
             "الجهات المختصة: عندما يوجب النظام علينا الإفصاح عن معلومات، أو لحماية حقوق العملاء والسائقين وغيرهم وسلامتهم.",
           ],
+        },
+        {
+          h: "طلبات الانضمام كشريك نقل",
+          p: ["إذا قدّمت طلباً للانضمام إلى شركاء النقل في RideSaudi فإننا نجمع ما نحتاج إليه لتقييم الطلب: اسمك ورقم الواتساب وبيانات التواصل الأخرى والمدينة وبيانات المنشأة إن ذكرتها، والمركبات أو المعدات التي تشغّلها (ومنها أرقام اللوحات إن أدخلتها)، ومناطق عملك وأسعارك، والصور والمستندات التي ترفعها. ونستخدمها فقط للتحقق من طلبك وتقرير عرض الأعمال عليك والتواصل معك بشأن الشراكة. تُحفظ الصور والمستندات في تخزين خاص لا يفتحه إلا موظفو RideSaudi المخوَّلون، ولا تُنشر ولا تُعطى للعملاء، ولا تظهر أسعارك للعملاء. وإذا لم يُعتمد الطلب أو طلبت منا ذلك نحذف الطلب وملفاته ما لم يُلزمنا النظام بالاحتفاظ بها."],
         },
         {
           h: "التحليلات وملفات الارتباط",
