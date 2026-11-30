@@ -33,6 +33,23 @@ describe("internal rate card", () => {
     expect(findRate("العقبة", "أملج")?.id).toBe("umluj-aqaba");
   });
 
+  it("gives the owner's table in BOTH directions with the right vendor cost and margin (pre-deploy audit)", () => {
+    // [from, to, one-way selling, round-trip selling, vendor one way, vendor round trip]
+    const table: [string, string, number, number, number, number][] = [
+      ["NEOM", "Aqaba", 900, 1800, 700, 1400],
+      ["Tabuk", "Aqaba", 900, 1800, 700, 1400],
+      ["Duba", "Aqaba", 1200, 2400, 1000, 2000],
+      ["Umluj", "Aqaba", 1400, 2800, 1200, 2400],
+    ];
+    for (const [a, b, ow, rt, vow, vrt] of table)
+      for (const [p, d] of [[a, b], [b, a]]) {
+        const o = suggestForInquiry({ pickup: p, dropoff: d, tripType: "one_way" })!;
+        const r = suggestForInquiry({ pickup: p, dropoff: d, tripType: "round_trip" })!;
+        expect([o.sellingSar, o.vendorCostSar, o.marginSar], `${p}->${d} one way`).toEqual([ow, vow, ow - vow]);
+        expect([r.sellingSar, r.vendorCostSar, r.marginSar], `${p}->${d} round trip`).toEqual([rt, vrt, 400]);
+      }
+  });
+
   it("does not confuse Duba with Dubai, or price routes that are not on the card", () => {
     expect(findRate("Dubai, UAE", "Aqaba")).toBeNull();
     expect(findRate("Riyadh", "Amman")).toBeNull();
