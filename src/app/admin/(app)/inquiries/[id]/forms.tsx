@@ -37,7 +37,7 @@ export function NoteForm({ id }: { id: string }) {
   );
 }
 
-type QuoteDefaults = { vehicle: string; validUntil: string; minDate: string; inclusions: string; exclusions: string };
+type QuoteDefaults = { vehicle: string; validUntil: string; minDate: string; inclusions: string; exclusions: string; amount?: string };
 
 export function QuotationForm({ id, d, vehicles }: { id: string; d: QuoteDefaults; vehicles: string[] }) {
   const [s, act, pending] = useActionState(saveQuotation, {});
@@ -53,7 +53,7 @@ export function QuotationForm({ id, d, vehicles }: { id: string; d: QuoteDefault
       </label>
       <div className="two">
         <label>Amount *
-          <input name="amount" inputMode="decimal" placeholder="e.g. 850" required pattern="\d{1,9}(\.\d{1,2})?" aria-invalid={!!f.amount} />
+          <input name="amount" inputMode="decimal" placeholder="e.g. 850" defaultValue={d.amount} required pattern="\d{1,9}(\.\d{1,2})?" aria-invalid={!!f.amount} />
           {err("amount")}
         </label>
         <label>Currency
@@ -73,7 +73,7 @@ export function QuotationForm({ id, d, vehicles }: { id: string; d: QuoteDefault
       <label>Notes for the customer (shown in the PDF)
         <textarea name="notes" rows={2} maxLength={2000} />
       </label>
-      <p className="hint">Enter the price only after checking availability and the supplier cost. It is never shown on the public site.</p>
+      <p className="hint">{d.amount ? "Amount prefilled from the internal rate card. " : ""}Enter the price only after checking availability and the supplier cost. It is never shown on the public site.</p>
       <button className="btn" disabled={pending}>{pending ? "Saving…" : "Create quotation"}</button>
       <Msg s={s} />
     </form>

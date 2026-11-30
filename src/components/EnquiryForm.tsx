@@ -33,6 +33,11 @@ const AIRPORT_RE = /airport|terminal|مطار|\b(RUH|JED|DMM|MED|AHB|TIF|TUU|YNB
 export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { locale: string; defaultService?: string; prefill?: { pickup: string; dropoff: string }; vehicle?: string }) {
   const t = useTranslations("form");
   const uid = useId();
+  /** "One way" or "Return (round trip), back on <date> <time>": goes into WhatsApp texts so the customer never retypes it. */
+  const tripText = (d: EnquiryInput) =>
+    d.tripType === "round_trip" ? `${t("fields.roundTrip")}${d.returnDate ? `${locale === "ar" ? "، " : ", "}${t("fields.returnDate")}: ${d.returnDate} ${d.returnTime}`.trimEnd() : ""}` : t("fields.oneWay");
+  /** The vehicle as the customer saw it on the card (Arabic name on the Arabic site); the stored CRM value stays English. */
+  const vehicleText = (v: string) => (v ? fleetCategories.find((c) => c.value === v)?.name[locale === "ar" ? "ar" : "en"] ?? v : "-");
   const initial = (): EnquiryInput => ({ ...emptyEnquiry(), locale, service: defaultService ?? "", pickup: prefill?.pickup ?? "", dropoff: prefill?.dropoff ?? "", vehicle: vehicle ?? "" });
   const [data, setData] = useState<EnquiryInput>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -131,7 +136,7 @@ export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { loca
     }
     sendingRef.current = true;
     setStatus("sending");
-    track("quote_form_submit", { form: "quote", service: data.service, trip_type: data.tripType, language: locale });
+    track("quote_form_submit", { form: "quote", service: data.service, trip_type: data.tripType, vehicle: vehicleKey(data.vehicle), language: locale });
     try {
       const res = await fetch("/api/enquiry/", {
         method: "POST",
@@ -150,6 +155,9 @@ export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { loca
             date: sent.date,
             time: sent.time,
             pax: sent.passengers,
+            trip: tripText(sent),
+            bags: sent.luggage || "-",
+            vehicle: vehicleText(sent.vehicle),
           }),
         );
         setReceipt({ reference: j.reference, wa });
@@ -444,6 +452,8 @@ export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { loca
                   pax: data.passengers,
                   bags: data.luggage,
                   name: data.name,
+                  trip: tripText(data),
+                  vehicle: vehicleText(data.vehicle),
                 }),
               )}
               target="_blank"

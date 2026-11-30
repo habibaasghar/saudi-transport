@@ -41,6 +41,8 @@ const CITY: Record<string, Pair> = {
   amman: [["Amman"], ["عمّان"]],
   aqaba: [["Aqaba"], ["العقبة"]],
   neom: [["NEOM"], ["نيوم"]],
+  duba: [["Duba"], ["ضباء"]],
+  umluj: [["Umluj"], ["أملج"]],
 };
 
 const S = "services";

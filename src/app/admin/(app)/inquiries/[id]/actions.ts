@@ -2,9 +2,10 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/server/auth/session";
-import { addNote, createQuotation, getQuotation, logReviewRequest, markQuotationSent, setInquiryStatus, setQuotationStatus } from "@/server/services/crm";
+import { addNote, createQuotation, getInquiry, getQuotation, logReviewRequest, markQuotationSent, setInquiryStatus, setQuotationStatus } from "@/server/services/crm";
 import { sendQuotationEmail } from "@/server/email/quotation-email";
 import { checkValidity, INQUIRY_STATUSES, quotationInput } from "@/lib/quotation";
+import { marginFor, RATE_CARD_VERSION, suggestForInquiry } from "@/server/pricing/rate-card";
 
 /**
  * Every action authorises on its own (server actions are public POST endpoints): requireAdmin() verifies the Supabase
@@ -66,8 +67,14 @@ export async function saveQuotation(_: ActionState, form: FormData): Promise<Act
   const late = checkValidity(parsed.data.validUntil);
   if (late) return { error: late, fields: { validUntil: late } };
   try {
-    const q = await createQuotation(id.data, parsed.data, me);
+    // Rate-card routes: keep vendor cost and margin on the internal activity log (never on the quotation or PDF).
+    const inq = await getInquiry(id.data);
+    const rate = inq ? suggestForInquiry(inq.inquiry) : null;
+    const m = rate ? marginFor(Number(parsed.data.amount), rate) : null;
+    const pricing = rate && m ? { rateId: rate.rate.id, rateVersion: RATE_CARD_VERSION, tripType: rate.tripType, vendorCostSar: rate.vendorCostSar, suggestedSar: rate.sellingSar, quotedSar: Number(parsed.data.amount), marginSar: m.marginSar } : undefined;
+    const q = await createQuotation(id.data, parsed.data, me, pricing);
     revalidatePath(path(id.data));
+    if (m?.belowCost) return { ok: `Quotation ${q.reference} created, but the amount is BELOW the vendor cost (${pricing!.vendorCostSar} SAR). Check before sending.` };
     return { ok: `Quotation ${q.reference} created. Download the PDF or email it to the customer below.` };
   } catch {
     return { error: "Could not save the quotation." };

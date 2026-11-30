@@ -16,6 +16,8 @@ export const routePrefill: Record<string, Pair> = {
   [`${I}/tabuk-to-aqaba`]: p(["Tabuk", "Aqaba, Jordan"], ["تبوك", "العقبة، الأردن"]),
   [`${I}/neom-to-aqaba`]: p(["NEOM / Haql (site or address)", "Aqaba, Jordan"], ["نيوم / حقل (الموقع أو العنوان)", "العقبة، الأردن"]),
   [`${I}/riyadh-to-amman`]: p(["Riyadh", "Amman, Jordan"], ["الرياض", "عمّان، الأردن"]),
+  [`${I}/duba-to-aqaba`]: p(["Duba", "Aqaba, Jordan"], ["ضباء", "العقبة، الأردن"]),
+  [`${I}/umluj-to-aqaba`]: p(["Umluj", "Aqaba, Jordan"], ["أملج", "العقبة، الأردن"]),
   [`${I}/riyadh-to-kuwait-city`]: p(["Riyadh", "Kuwait City"], ["الرياض", "مدينة الكويت"]),
   [`${I}/al-ahsa-to-doha`]: p(["Al Ahsa (Hofuf)", "Doha, Qatar"], ["الأحساء (الهفوف)", "الدوحة، قطر"]),
   [`${I}/dammam-to-kuwait-city`]: p(["Dammam", "Kuwait City"], ["الدمام", "مدينة الكويت"]),

@@ -64,7 +64,10 @@ async function nextQuoteRef(tx: Parameters<Parameters<ReturnType<typeof db>["tra
   return `QT-${ym}-${String(row.value).padStart(4, "0")}`;
 }
 
-export async function createQuotation(inquiryId: string, q: QuotationInput, actor: Actor) {
+/** Internal pricing record (rate-card routes): stored in the activity log only, never on the quotation or its PDF. */
+export type QuotePricing = { rateId: string; rateVersion: string; tripType: string; vendorCostSar: number; suggestedSar: number; quotedSar: number; marginSar: number };
+
+export async function createQuotation(inquiryId: string, q: QuotationInput, actor: Actor, pricing?: QuotePricing) {
   return db().transaction(async (tx) => {
     const [inq] = await tx.select({ status: schema.inquiries.status }).from(schema.inquiries)
       .where(and(eq(schema.inquiries.id, inquiryId), isNull(schema.inquiries.deletedAt))).limit(1);
@@ -75,7 +78,9 @@ export async function createQuotation(inquiryId: string, q: QuotationInput, acto
       inclusions: q.inclusions || null, exclusions: q.exclusions || null, notes: q.notes || null, createdBy: actor.id,
     }).returning({ id: schema.quotations.id, reference: schema.quotations.reference });
     await tx.insert(schema.inquiryActivities).values({
-      inquiryId, actorId: actor.id, type: "quotation", summary: `Quotation ${reference} created: ${q.currency} ${q.amount}, ${q.vehicle}`, meta: { quotationId: row.id },
+      inquiryId, actorId: actor.id, type: "quotation",
+      summary: `Quotation ${reference} created: ${q.currency} ${q.amount}, ${q.vehicle}${pricing ? ` · rate card ${pricing.rateId}: vendor ${pricing.vendorCostSar}, margin ${pricing.marginSar} SAR` : ""}`,
+      meta: { quotationId: row.id, ...(pricing ? { pricing } : {}) },
     });
     if (["new", "contacted", "waiting_for_details", "checking_availability"].includes(inq.status)) {
       await tx.update(schema.inquiries).set({ status: "preparing_quotation", updatedAt: new Date() }).where(eq(schema.inquiries.id, inquiryId));

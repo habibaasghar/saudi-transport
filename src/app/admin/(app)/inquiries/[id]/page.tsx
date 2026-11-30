@@ -6,6 +6,7 @@ import { addDays, DEFAULT_EXCLUSIONS, DEFAULT_INCLUSIONS, ksaToday, money, statu
 import { NoteForm, QuotationForm, QuoteStatusButtons, ReviewRequestButton, SendQuoteButton, StatusForm } from "./forms";
 import { REVIEW_ACTIVITY, reviewRequestDue, reviewRequestHref, reviewRequestMessage } from "@/lib/review-request";
 import { COMPANY } from "@/config/company";
+import { priceTrip, ROUND_TRIP_MARKUP_SAR, suggestForInquiry } from "@/server/pricing/rate-card";
 
 const ksa = (d: Date) => d.toLocaleString("en-GB", { timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "short" });
 
@@ -25,6 +26,8 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
   const vehicles = fleetCategories.map((v) => v.value);
   const reviewDue = reviewRequestDue(i, today);
   const reviewAsked = d.activities.find((a) => a.type === REVIEW_ACTIVITY);
+  // Internal rate card (src/server/pricing/rate-card.ts): vendor cost, selling price and margin. Rendered only here, behind requireAdmin().
+  const rate = suggestForInquiry(i);
   const reviewHref = reviewRequestHref(c.phone, reviewRequestMessage({ name: c.name, locale: i.locale, reviewsUrl: COMPANY.reviewsUrl }));
 
   return (
@@ -61,6 +64,33 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
             ]} />
           </section>
 
+          {rate && (
+            <section className="card">
+              <h2>Rate card: {rate.rate.label} <span className="badge">internal · confidential</span></h2>
+              <table className="rates">
+                <thead><tr><th></th><th>Vendor cost</th><th>Selling price</th><th>Margin</th></tr></thead>
+                <tbody>
+                  {(["one_way", "round_trip"] as const).map((t) => {
+                    const p = priceTrip(rate.rate, t);
+                    return (
+                      <tr key={t} style={t === rate.tripType ? { fontWeight: 700 } : undefined}>
+                        <td>{t === "round_trip" ? "Round trip" : "One way"}{t === rate.tripType ? " (this inquiry)" : ""}</td>
+                        <td>{money(p.vendorCostSar)}</td>
+                        <td>{money(p.sellingSar)}</td>
+                        <td>{money(p.marginSar)} ({Math.round(p.marginPct * 100)}%)</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <p className="hint">
+                {rate.rate.status === "confirmed" ? "Supplier confirmed." : "PENDING supplier confirmation: check availability, vehicle class, border arrangement, waiting time and what the round trip includes before sending."}
+                {" "}Expected crossing: {rate.rate.crossing}. Markup {money(ROUND_TRIP_MARKUP_SAR)} per round trip; one way = half. VAT, border fees and waiting are not included unless confirmed.
+                {rate.rate.note ? ` ${rate.rate.note}` : ""} Never send vendor costs to customers.
+              </p>
+            </section>
+          )}
+
           <section className="card">
             <h2>Quotations ({d.quotes.length})</h2>
             {d.quotes.length === 0 && <p className="muted">No quotation yet.</p>}
@@ -84,6 +114,7 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
               <QuotationForm id={i.id} vehicles={vehicles} d={{
                 vehicle: i.vehiclePref && i.vehiclePref !== otherVehicleValue ? i.vehiclePref : "",
                 validUntil: addDays(today, 2), minDate: today, inclusions: DEFAULT_INCLUSIONS, exclusions: DEFAULT_EXCLUSIONS,
+                amount: rate ? String(rate.sellingSar) : "",
               }} />
             </details>
           </section>

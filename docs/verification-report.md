@@ -37,3 +37,6 @@ Pages say each item below is "confirmed in your quotation". Owner must confirm b
 - Overnight trips (Riyadh–Amman): who arranges the driver's accommodation; one or two drivers.
 - Site-access arrangements for NEOM project pickups.
 - Re-check border hours and visa-on-arrival notes with Jordan Customs and the US Embassy Amman alert (both failed to load on 2026-11-30).
+
+## Jordan stage 2 (2026-11-30): vendor routes and pricing
+Full checklist: `docs/jordan-supplier-verification.md`. Rate card (internal, server-only): `src/server/pricing/rate-card.ts`; all four vendor routes are `pending_supplier_confirmation`.
