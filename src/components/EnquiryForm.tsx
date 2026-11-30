@@ -387,8 +387,9 @@ export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { loca
           {Field({ name: "phone", label: t("fields.phone"), hint: t("fields.phoneHint"), type: "tel", inputMode: "tel", required: true, autoComplete: "tel", maxLength: 20, dir: "ltr", placeholder: "+966 5X XXX XXXX" })}
           {Field({ name: "email", label: t("fields.email"), hint: t("fields.emailHint"), type: "email", inputMode: "email", required: true, autoComplete: "email", maxLength: 160, dir: "ltr", wide: true })}
           <div className="field field--wide">
-            <label htmlFor={id("notes")}>{t(usesDuration(data.service) ? "fields.notesItinerary" : "fields.notes")}</label>
-            <textarea id={id("notes")} name="notes" rows={3} maxLength={1500} value={data.notes} onChange={(e) => set("notes", e.target.value)} />
+            <label htmlFor={id("notes")}>{t(data.service === "crossborder" ? "fields.notesCrossBorder" : usesDuration(data.service) ? "fields.notesItinerary" : "fields.notes")}</label>
+            <textarea id={id("notes")} name="notes" rows={3} maxLength={1500} value={data.notes} onChange={(e) => set("notes", e.target.value)} aria-describedby={data.service === "crossborder" ? `${uid}-notes-h` : undefined} />
+            {data.service === "crossborder" && <p id={`${uid}-notes-h`} className="field__hint">{t("fields.notesCrossBorderHint")}</p>}
           </div>
         </div>
 

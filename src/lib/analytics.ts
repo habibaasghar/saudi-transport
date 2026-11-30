@@ -32,10 +32,31 @@ declare global {
 /** Owner and QA test visits (?rs_test=1 in the URL) never send events, so a test submission is never a conversion. */
 const isTestVisit = () => new URLSearchParams(window.location.search).get("rs_test") === "1";
 
+/** Foreign destinations in route slugs: a route page that crosses a border counts as "cross_border". */
+const CROSS_BORDER_RE = /(dubai|abu-dhabi|sharjah|doha|qatar|manama|bahrain|kuwait|amman|aqaba|jordan|muscat|oman)/;
+
+/**
+ * Coarse page type sent with every event, so leads and WhatsApp clicks can be grouped in GA4 without free text:
+ * cross_border | route | airport | city | umrah | vehicle | guide | home | other.
+ */
+export function pageGroup(path: string): string {
+  const p = path.replace(/^\/(en|ar)(?=\/|$)/, "");
+  if (p.startsWith("/services/cross-border-transfers")) return "cross_border";
+  if (p.startsWith("/services/intercity-transfers/")) return CROSS_BORDER_RE.test(p) ? "cross_border" : "route";
+  if (p.startsWith("/services/airport-transfers")) return "airport";
+  if (p.startsWith("/services/city-transport")) return "city";
+  if (p.startsWith("/services/umrah-transport")) return "umrah";
+  if (p.startsWith("/fleet")) return "vehicle";
+  if (p.startsWith("/blog")) return "guide";
+  if (p === "" || p === "/") return "home";
+  return "other";
+}
+
 export function track(event: string, params: Params = {}) {
   if (typeof window === "undefined" || isTestVisit()) return;
   try {
-    window.gtag?.("event", event, { page_path: window.location.pathname, ...params });
+    const path = window.location.pathname;
+    window.gtag?.("event", event, { page_path: path, page_group: pageGroup(path), language: path.startsWith("/ar") ? "ar" : "en", ...params });
   } catch {
     /* analytics must never break the page */
   }

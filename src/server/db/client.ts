@@ -10,7 +10,9 @@ function connect() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   // prepare:false is required for Supabase transaction-mode pooling (port 6543); harmless on 5432.
-  return postgres(url, { ssl: "require", max: 5, prepare: false, idle_timeout: 20, connect_timeout: 10 });
+  // DATABASE_SSL=disable is only for an isolated local test database (e.g. PGlite); production always uses TLS.
+  const local = process.env.DATABASE_SSL === "disable" && /@(localhost|127\.0\.0\.1)[:/]/.test(url);
+  return postgres(url, { ssl: local ? false : "require", max: 5, prepare: false, idle_timeout: 20, connect_timeout: 10 });
 }
 
 export const sqlClient = () => (g.__sql ??= connect());

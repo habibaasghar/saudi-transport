@@ -13,6 +13,8 @@ export const routePrefill: Record<string, Pair> = {
   [`${I}/riyadh-to-dubai`]: p(["Riyadh", "Dubai"], ["الرياض", "دبي"]),
   [`${I}/riyadh-to-manama`]: p(["Riyadh", "Manama, Bahrain"], ["الرياض", "المنامة، البحرين"]),
   [`${I}/riyadh-to-kuwait-city`]: p(["Riyadh", "Kuwait City"], ["الرياض", "مدينة الكويت"]),
+  [`${I}/al-ahsa-to-doha`]: p(["Al Ahsa (Hofuf)", "Doha, Qatar"], ["الأحساء (الهفوف)", "الدوحة، قطر"]),
+  [`${I}/dammam-to-kuwait-city`]: p(["Dammam", "Kuwait City"], ["الدمام", "مدينة الكويت"]),
   [`${I}/riyadh-to-dammam`]: p(["Riyadh", "Dammam"], ["الرياض", "الدمام"]),
   [`${I}/makkah-to-jeddah`]: p(["Makkah", "Jeddah"], ["مكة المكرمة", "جدة"]),
   [`${I}/makkah-to-riyadh`]: p(["Makkah", "Riyadh"], ["مكة المكرمة", "الرياض"]),

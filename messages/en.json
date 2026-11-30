@@ -297,7 +297,9 @@
       "emailHint": "Your quotation is emailed here.",
       "vehicleAnySub": "We suggest the right car for your group and bags",
       "vehicleOtherSub": "Bigger groups or more than one vehicle",
-      "vehicleCapacity": "Up to {n} passengers"
+      "vehicleCapacity": "Up to {n} passengers",
+      "notesCrossBorder": "Nationalities, visa or residency status, and any border or flight times (optional)",
+      "notesCrossBorderHint": "For cross-border trips this helps us check which partner can make the crossing. Nobody needs to send passport copies here."
     },
     "submit": "Get My Quote",
     "sending": "Sending…",
@@ -322,6 +324,7 @@
       "airport": "Airport Transfer",
       "chauffeur": "Private Chauffeur",
       "intercity": "Intercity Transfer",
+      "crossborder": "Cross-border transfer (UAE, Qatar, Bahrain, Kuwait)",
       "hourly": "Hourly Chauffeur",
       "corporate": "Corporate Transportation",
       "vip": "VIP Transportation",
@@ -447,7 +450,8 @@
     "heading": "Prefer to talk to us directly?",
     "footerHeading": "Contact",
     "quoteAlt": "Or contact us directly",
-    "allOptions": "All contact options"
+    "allOptions": "All contact options",
+    "whatsappCrossBorder": "Hi RideSaudi, I need a private cross-border car from {route} on [date], [number] passengers, [number] large bags, vehicle: [GMC Yukon / Suburban / Staria / sedan / not sure]. Passenger nationalities: [..]. One way or return: [..]."
   },
   "legal": {
     "updated": "Last reviewed",

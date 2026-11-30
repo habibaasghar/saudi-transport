@@ -146,7 +146,7 @@ export async function ServicePageView({ page, locale }: { page: ServicePage; loc
             {heavy ? (
               <HeavyWhatsApp locale={locale} topic={c.h1} service={page.heavyService} className="hero__contact" />
             ) : (
-              <ContactRow locale={locale} topic={c.h1} route={prefill?.pickup && prefill?.dropoff ? quickRoute : undefined} kinds={["whatsapp"]} className="hero__contact" />
+              <ContactRow locale={locale} topic={c.h1} route={prefill?.pickup && prefill?.dropoff ? quickRoute : undefined} crossBorder={page.service === "crossborder"} kinds={["whatsapp"]} className="hero__contact" />
             )}
             {/* The "enquiry is not a confirmed booking" notice appears once, next to the full form's submit button. */}
             {heavy && <p className="hero__note">{h("notice")}</p>}

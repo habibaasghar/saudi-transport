@@ -178,6 +178,8 @@ export const pageImages: Record<string, PageImage> = {
   "services/intercity-transfers/riyadh-to-al-khobar": images.alKhobar,
   "services/intercity-transfers/dammam-to-riyadh": images.riyadh,
   "services/intercity-transfers/dammam-to-doha": images.doha,
+  "services/intercity-transfers/al-ahsa-to-doha": images.doha,
+  "services/intercity-transfers/dammam-to-kuwait-city": images.kuwaitCity,
   "services/intercity-transfers/dammam-to-dubai": images.dubai,
   "services/intercity-transfers/riyadh-to-abu-dhabi": images.abuDhabi,
   "services/intercity-transfers/madinah-to-makkah": images.makkah,

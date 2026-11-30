@@ -21,3 +21,10 @@ Built: madinah-to-yanbu, madinah-to-tabuk, tabuk-to-alula (EN + AR, both directi
 Not built: tabuk-to-neom (restricted project area, too few verifiable facts). P2/P3 (tabuk-to-jeddah, tabuk-to-dammam, yanbu-to-umluj) later.
 Note: the brief's "Madinah Airport to Yanbu about 246 km" measures about 266 km from MED to Yanbu's historic area; 246 km is from the Prophet's Mosque. Brief's "Madinah to Tabuk about 683 km" matches the Route 15 road (about 690 km); the faster road through AlUla is about 633 km.
 Owner to confirm: partner coverage for Tabuk and the north-west; "from" prices for the three routes.
+
+## Cross-border pass (2026-11-30)
+- [OWNER] Which partners hold permits for each crossing (Causeway, Salwa, Al Batha, Al Khafji); same car through, or vehicle change at the border?
+- [OWNER] "From" prices per vehicle for cross-border routes (prices.ts entries exist, all null).
+- [OWNER] Specs/photos for GMC Yukon XL, Suburban, Tahoe, Land Cruiser, Mercedes S-Class (named in the brief as partner vehicles; no capacities published).
+- [VERIFIED 2026-11-30] Causeway licensed-taxi permission (from 6 Sep 2026): official Bahrain MTT announcement of 5 Sep 2026, in coordination with Saudi TGA (https://www.mtt.gov.bh/news/transportation-ministry-announces-licensed-taxis-permitted-transport-passengers-king-fahd). It is a permission for licensed taxis (vehicles max 5 years old), not a ban on other licensed carriers; copy worded accordingly.
+- [OWNER] Oman (Riyadh to Muscat via the Empty Quarter road): partner coverage? Demand seen in autocomplete.
