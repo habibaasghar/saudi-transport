@@ -32,7 +32,7 @@ export type ServicePage = {
   parent?: string;
   variant: Variant;
   /** Pre-selects this service in the enquiry form. */
-  service: "airport" | "chauffeur" | "intercity" | "hourly" | "corporate" | "vip" | "umrah" | "event" | "luxury" | "heavy";
+  service: "airport" | "chauffeur" | "intercity" | "crossborder" | "hourly" | "corporate" | "vip" | "umrah" | "event" | "luxury" | "heavy";
   /** Heavy transport pages: pre-selects this service in the heavy quotation form (src/lib/heavy-quote.ts). */
   heavyService?: string;
   /** Paths of related pages (must exist in the registry). */

@@ -39,4 +39,4 @@ export const servicePath: Record<ServiceKey, string> = {
 };
 
 /** Services selectable in the enquiry form (homepage cards keep using `serviceKeys`). */
-export const formServiceKeys = [...serviceKeys, "umrah", "event", "luxury"] as const;
+export const formServiceKeys = [...serviceKeys, "crossborder", "umrah", "event", "luxury"] as const;

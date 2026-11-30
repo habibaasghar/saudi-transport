@@ -12,6 +12,8 @@ type Props = {
   topic?: string;
   /** "A to B" when the page is a single route: switches WhatsApp to the booking template (date, people, vehicle). */
   route?: string;
+  /** Cross-border route: WhatsApp template also asks for nationalities and one-way/return (needed to quote a crossing). */
+  crossBorder?: boolean;
   variant?: Variant;
   size?: "sm" | "md" | "lg";
   /** Render icon only (label stays available to assistive tech). */
@@ -20,10 +22,10 @@ type Props = {
 };
 
 /** One contact button. All labels, messages and links come from messages/*.json + config/contact.ts. */
-export async function ContactCta({ kind, locale, topic, route, variant = "ghost", size = "md", iconOnly = false, className = "" }: Props) {
+export async function ContactCta({ kind, locale, topic, route, crossBorder = false, variant = "ghost", size = "md", iconOnly = false, className = "" }: Props) {
   const t = await getTranslations({ locale, namespace: "contact" });
   const label = t(kind === "whatsapp" ? "whatsapp" : "email");
-  const message = route ? t("whatsappRoute", { route }) : topic ? t("whatsappTopic", { topic }) : t("whatsappGeneral");
+  const message = route ? t(crossBorder ? "whatsappCrossBorder" : "whatsappRoute", { route }) : topic ? t("whatsappTopic", { topic }) : t("whatsappGeneral");
   const subject = topic ? t("emailSubjectTopic", { topic }) : t("emailSubject");
 
   const href = kind === "whatsapp" ? whatsappHref(message) : mailHref(subject);
@@ -50,6 +52,7 @@ export async function ContactRow({
   locale,
   topic,
   route,
+  crossBorder = false,
   variant = "ghost",
   size = "md",
   kinds = ["whatsapp", "email"],
@@ -58,6 +61,7 @@ export async function ContactRow({
   locale: string;
   topic?: string;
   route?: string;
+  crossBorder?: boolean;
   variant?: Variant;
   size?: "sm" | "md" | "lg";
   kinds?: CtaKind[];
@@ -66,7 +70,7 @@ export async function ContactRow({
   return (
     <div className={`cta-row ${className}`.trim()}>
       {kinds.map((k) => (
-        <ContactCta key={k} kind={k} locale={locale} topic={topic} route={route} variant={variant} size={size} />
+        <ContactCta key={k} kind={k} locale={locale} topic={topic} route={route} crossBorder={crossBorder} variant={variant} size={size} />
       ))}
     </div>
   );
