@@ -16,6 +16,8 @@
  *  - form_error : funnel diagnostics (field name only)
  *  - quote_submission_error : the backend refused or failed the enquiry (HTTP status only; the visitor sees the WhatsApp fallback)
  *  - quote_form_view : the quote form scrolled into view (once per page view)
+ *  - vehicle_selection : a vehicle card was picked on the quote form (param `vehicle` = fleet key such as sedan, gmc,
+ *                      staria, any, other). quote_form_success / generate_lead carry the same `vehicle` key.
  * Parameters never contain names, phone numbers, emails, addresses or free text.
  * Events go to the dataLayer of the Google Tag Manager container (components/GoogleTag.tsx), and straight to GA4
  * as well when NEXT_PUBLIC_GA_ID is configured (components/Analytics.tsx).

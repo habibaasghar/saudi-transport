@@ -158,3 +158,10 @@ export const fleetCategories: FleetCategory[] = [
 ];
 
 export const otherVehicleValue = "Other / larger group";
+
+/** Stable analytics key for a vehicle form value ("" = let us recommend). Never free text. */
+export function vehicleKey(value: string): string {
+  if (!value) return "any";
+  if (value === otherVehicleValue) return "other";
+  return fleetCategories.find((v) => v.value === value)?.key ?? "unknown";
+}

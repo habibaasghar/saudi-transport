@@ -9,7 +9,7 @@ import { PREFILL_EVENT } from "@/lib/events";
 import { track, trackLead } from "@/lib/analytics";
 import { whatsappHref } from "@/config/contact";
 import { Link } from "@/i18n/navigation";
-import { fleetCategories, otherVehicleValue } from "@/content/fleet";
+import { fleetCategories, otherVehicleValue, vehicleKey } from "@/content/fleet";
 
 type Status = "idle" | "sending" | "success" | "notConfigured" | "rateLimited" | "failed";
 type Step = 1 | 2;
@@ -54,6 +54,12 @@ export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { loca
     setData((d) => ({ ...d, [k]: v }));
     // Clear a field's error as soon as the visitor changes it.
     if (errors[k]) setErrors((e) => { const n = { ...e }; delete n[k]; return n; });
+  };
+
+  /** Vehicle choice + vehicle_selection event (fleet key only: "sedan", "gmc", "any", "other"), so GA4 can report preferences. */
+  const pickVehicle = (value: string) => {
+    set("vehicle", value);
+    track("vehicle_selection", { form: "quote", vehicle: vehicleKey(value), language: locale });
   };
 
   const [startedAt, setStartedAt] = useState(() => Date.now());
@@ -148,8 +154,9 @@ export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { loca
         );
         setReceipt({ reference: j.reference, wa });
         // No names, phone numbers, emails or journey details are ever sent to analytics.
-        track("quote_form_success", { form: "quote", service: sent.service, trip_type: sent.tripType, language: locale });
-        trackLead({ form: "quote", service: sent.service, trip_type: sent.tripType, language: locale, complete: j.complete === true });
+        const vehicle = vehicleKey(sent.vehicle);
+        track("quote_form_success", { form: "quote", service: sent.service, trip_type: sent.tripType, vehicle, language: locale });
+        trackLead({ form: "quote", service: sent.service, trip_type: sent.tripType, vehicle, language: locale, complete: j.complete === true });
         // Fired only after the backend accepted the enquiry (never on a button click).
         track("form_submit", { form: "quote", service: sent.service, language: locale });
         // Pickup/drop-off are free text (can be a home address), so they never go to analytics.
@@ -355,18 +362,18 @@ export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { loca
             <span id={`${uid}-veh`} className="field__label">{t("fields.vehicle")}</span>
             <div className="vcards">
               <label className={`vcard${data.vehicle === "" ? " is-on" : ""}`}>
-                <input type="radio" name="vehicle" value="" checked={data.vehicle === ""} onChange={() => set("vehicle", "")} />
+                <input type="radio" name="vehicle" value="" checked={data.vehicle === ""} onChange={() => pickVehicle("")} />
                 <b>{t("fields.vehicleAny")}</b><small>{t("fields.vehicleAnySub")}</small>
               </label>
               {cards.map((v) => (
                 <label key={v.key} className={`vcard${data.vehicle === v.value ? " is-on" : ""}`}>
-                  <input type="radio" name="vehicle" value={v.value} checked={data.vehicle === v.value} onChange={() => set("vehicle", v.value)} />
+                  <input type="radio" name="vehicle" value={v.value} checked={data.vehicle === v.value} onChange={() => pickVehicle(v.value)} />
                   <b>{v.name[lang]}</b>
                   <small>{v.capacity ? t("fields.vehicleCapacity", { n: v.capacity.passengers }) : v.category[lang]}</small>
                 </label>
               ))}
               <label className={`vcard${data.vehicle === otherVehicleValue ? " is-on" : ""}`}>
-                <input type="radio" name="vehicle" value={otherVehicleValue} checked={data.vehicle === otherVehicleValue} onChange={() => set("vehicle", otherVehicleValue)} />
+                <input type="radio" name="vehicle" value={otherVehicleValue} checked={data.vehicle === otherVehicleValue} onChange={() => pickVehicle(otherVehicleValue)} />
                 <b>{t("fields.vehicleOther")}</b><small>{t("fields.vehicleOtherSub")}</small>
               </label>
             </div>
