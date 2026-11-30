@@ -38,6 +38,9 @@ const CITY: Record<string, Pair> = {
   bahrain: [["Bahrain"], ["البحرين"]],
   "kuwait-city": [["Kuwait City", "Kuwait"], ["مدينة الكويت", "الكويت"]],
   "hafar-al-batin": [["Hafar Al Batin"], ["حفر الباطن"]],
+  amman: [["Amman"], ["عمّان"]],
+  aqaba: [["Aqaba"], ["العقبة"]],
+  neom: [["NEOM"], ["نيوم"]],
 };
 
 const S = "services";
@@ -62,6 +65,7 @@ const PHRASES: Record<string, Pair> = {
   [`${S}/cross-border-transfers/qatar`]: [["Saudi Arabia to Qatar"], ["من السعودية إلى قطر"]],
   [`${S}/cross-border-transfers/uae`]: [["Saudi Arabia to the UAE"], ["من السعودية إلى الإمارات"]],
   [`${S}/cross-border-transfers/kuwait`]: [["Saudi Arabia to Kuwait"], ["من السعودية إلى الكويت"]],
+  [`${S}/cross-border-transfers/jordan`]: [["Saudi Arabia to Jordan"], ["من السعودية إلى الأردن"]],
   [`${S}/group-transportation`]: [["group transportation", "group transport"], ["نقل المجموعات"]],
   [`${S}/group-transportation/family-transport`]: [["family transport"], ["توصيل العائلات"]],
   [`${S}/group-transportation/van-and-minibus`]: [["van or minibus", "van and minibus", "minibus"], ["حافلة صغيرة"]],

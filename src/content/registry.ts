@@ -54,6 +54,7 @@ import { applyPhase4Cities } from "./phase4-cities";
 import { stationPages, applyStationPages } from "./station-pages";
 import { crossBorderNewPages, applyCrossBorder } from "./cross-border";
 import { jeddahAirportToMadinah, applyJeddahGrowth } from "./jeddah-growth";
+import { jordanPages, applyJordan } from "./jordan";
 
 export const pages: ServicePage[] = [servicesHub, ...airportPages, ...umrahIntercityPages, ...eventLuxuryChauffeurPages, ...batch2Pages, ...batch3Routes, ...batch4, ...batch5, ...batch6, ...batch7, ...batch8Riyadh, ...batch9RiyadhCrossBorder, ...batch10RiyadhRoutes, ...batch11RiyadhRoutes, ...batch12GapRoutes, ...batch13EasternProvince, ...batch14OriginRoutes, ...batch15CitiesAirports, ...batch16ReverseAlulaRoutes, ...priorityRoutes, ...priorityRoutesB, ...priorityRoutesC, ...priorityRoutesD, ...batch17JeddahRoutes, ...batch18Locations, ...heavyHubAndCars, ...heavyRecovery, ...heavyTrailers, ...heavyMachines, ...heavyCities, madinahToRiyadh, jeddahToAlBaha, alBahaToJeddah];
 
@@ -89,7 +90,7 @@ applyGscGrowth(pages);
 applyCompetitorGapFaqs(pages);
 
 // Vehicle pages (./vehicle-pages.ts): each route in a vehicle's table links back to that vehicle page.
-pages.push(...vehiclePages, ...northWestAirportPages, ...routes3c, ...stationPages, ...crossBorderNewPages);
+pages.push(...vehiclePages, ...northWestAirportPages, ...routes3c, ...stationPages, ...crossBorderNewPages, ...jordanPages);
 applyNorthWestAirports(pages);
 applyRoutes3c(pages);
 applyBadrStop(pages);
@@ -100,6 +101,8 @@ applyCrossBorder(pages);
 // Jeddah authority pass 1 (./jeddah-growth.ts): JED airport to Madinah page, JED-Makkah terminal facts, KAEC distances.
 pages.push(jeddahAirportToMadinah);
 applyJeddahGrowth(pages);
+// Saudi–Jordan cluster (./jordan.ts): runs after the cross-border hub rewrite so Jordan is added to the new hub.
+applyJordan(pages);
 for (const [vehicle, v] of Object.entries(vehicleRoutes))
   for (const r of v.routes) {
     const page = pages.find((p) => p.path === r.path);

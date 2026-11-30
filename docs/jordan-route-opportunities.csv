@@ -1,0 +1,13 @@
+﻿route,directions,border_crossing (verify per quotation),"approx_distance (source, checked 2026-11-30)","first_party_signal (TSA CRM export 2026-11-21, aggregate)",autocomplete_signal (2026-11-30),commercial_intent,competition,feasibility,vehicle_signal,decision
+Tabuk <-> Aqaba,both,Al-Durra (coast) or Halat Ammar / Al-Mudawwara,Durra about 280 km from Tabuk and 30 km from Aqaba (Wikipedia),"5 leads, 2 quotations (1 completed), 1 booking (cancelled)",strong EN+AR,high,TSA only,high; border handling to confirm,"VIP SUV, sedan",BUILD P1
+NEOM / Haql <-> Aqaba,both,Al-Durra,Durra about 30 km from Haql and from Aqaba (Wikipedia),"5 leads, 2 quotations (1 confirmed)",moderate (AR),very high (B2B),TSA only,high,"VIP SUV, sedan, bus",BUILD P1
+Tabuk <-> Amman,both,Halat Ammar / Al-Mudawwara,"about 451 km, 5 h 40 (Rome2Rio); Mudawwara 322 km from Amman (Visit Jordan)",3 leads (incl. Turaif->Amman),strong EN+AR,high,"TSA, buses",high,"VIP SUV, sedan",BUILD P1
+Riyadh <-> Amman,both,Al-Haditha / Al-Omari,"about 1,441 km, 14 h 30 (Rome2Rio); Omari 155 km from Amman (Visit Jordan)",4 leads (+ Hail->Amman),strong EN+AR,high value,"airlines, buses",medium (very long; overnight),"VIP SUV, bus, van",BUILD P1
+Al-Qurayyat / Sakaka <-> Amman,both,Al-Haditha / Al-Omari,Haditha about 36 km from Al-Qurayyat (Saudipedia),0,strong AR (توصيل / تكسي من القريات),medium,local taxis,high,-,COVERED as pickup on Riyadh-Amman; own page in P2 if GSC shows impressions
+Madinah <-> Amman,both,not verified,not verified,0,"mixed, flight-heavy",medium,TSA,medium,-,HOLD P2
+Jeddah <-> Amman,both,not verified,not verified,1 (Jeddah->Jordan),mixed,medium,airlines,medium,van,HOLD P2
+Dammam / Al Khobar <-> Amman,both,not verified,not verified,0,weak,low,airlines,low,-,HOLD P3
+AlUla <-> Amman / Aqaba / Petra,both,not verified,not verified,1 (AlUla->Petra),weak,low,TSA,medium,sedan,HOLD P3
+Tabuk <-> Petra / Wadi Rum,both,Halat Ammar or Al-Durra,not verified,0,weak,low,TSA,medium,-,COVERED as stops on Tabuk-Amman and Tabuk-Aqaba
+Riyadh <-> Aqaba,both,not verified,not verified,0,weak (flight),low,airlines,low,-,REJECT for now
+Jordan domestic: Amman <-> Petra / Dead Sea / Wadi Rum / Aqaba; Aqaba <-> Petra / Wadi Rum; QAIA and AQJ airport transfers,both,none,-,0,strong,high but not served,"Daytrip, Viator, Jordan operators",LOW: needs a Jordan-licensed partner,-,REJECT until the owner confirms a Jordan partner

@@ -98,6 +98,7 @@ export const locationPrefill: Record<string, { pickup: L; dropoff: L }> = {
   [`${S}/cross-border-transfers/qatar`]: to(l("Doha, Qatar", "الدوحة، قطر")),
   [`${S}/cross-border-transfers/uae`]: to(l("Dubai or Abu Dhabi, UAE", "دبي أو أبوظبي، الإمارات")),
   [`${S}/cross-border-transfers/kuwait`]: to(l("Kuwait City, Kuwait", "مدينة الكويت، الكويت")),
+  [`${S}/cross-border-transfers/jordan`]: to(l("Amman or Aqaba, Jordan", "عمّان أو العقبة، الأردن")),
   // Umrah Ziyarat, event and tourism pages tied to one city.
   [`${S}/umrah-transport/makkah-ziyarat`]: both(city.makkah, city.makkah),
   [`${S}/umrah-transport/makkah-train-station-transfer`]: both(l("Haramain train station, Makkah", "محطة قطار الحرمين، مكة المكرمة"), city.makkah),

@@ -28,3 +28,12 @@ Owner to confirm: partner coverage for Tabuk and the north-west; "from" prices f
 - [OWNER] Specs/photos for GMC Yukon XL, Suburban, Tahoe, Land Cruiser, Mercedes S-Class (named in the brief as partner vehicles; no capacities published).
 - [VERIFIED 2026-11-30] Causeway licensed-taxi permission (from 6 Sep 2026): official Bahrain MTT announcement of 5 Sep 2026, in coordination with Saudi TGA (https://www.mtt.gov.bh/news/transportation-ministry-announces-licensed-taxis-permitted-transport-passengers-king-fahd). It is a permission for licensed taxis (vehicles max 5 years old), not a ban on other licensed carriers; copy worded accordingly.
 - [OWNER] Oman (Riyadh to Muscat via the Empty Quarter road): partner coverage? Demand seen in autocomplete.
+
+## Saudi–Jordan cross-border pages (added 2026-11-30, `src/content/jordan.ts`)
+Pages say each item below is "confirmed in your quotation". Owner must confirm before any wording is strengthened:
+- Can a Saudi-plated partner vehicle and driver carry paying passengers into Jordan (and back)? Or is the trip done with a handover at the border? Per crossing: Al-Haditha/Al-Omari, Halat Ammar/Al-Mudawwara, Al-Durra.
+- Can pickups be made inside Jordan (Amman, Queen Alia Airport, Aqaba, King Hussein Airport) for trips into Saudi Arabia, and by whom?
+- Is a stop at Petra / Wadi Musa or onward to Wadi Rum offered as part of a cross-border trip?
+- Overnight trips (Riyadh–Amman): who arranges the driver's accommodation; one or two drivers.
+- Site-access arrangements for NEOM project pickups.
+- Re-check border hours and visa-on-arrival notes with Jordan Customs and the US Embassy Amman alert (both failed to load on 2026-11-30).

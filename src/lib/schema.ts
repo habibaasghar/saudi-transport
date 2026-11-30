@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/routing";
 import type { ServicePage } from "@/content/types";
 import { childrenOf, trail } from "@/content/registry";
 import { getImage } from "@/content/images";
+import { jordanPages } from "@/content/jordan";
 import { pageUrl, localeUrl, SITE_URL } from "@/lib/site";
 import { CONTACT } from "@/config/contact";
 
@@ -33,10 +34,14 @@ const heavyAreas: Record<string, Record<Locale, string[]>> = {
   dammam: { en: ["Dammam", "Al Khobar", "Jubail"], ar: ["الدمام", "الخبر", "الجبيل"] },
 };
 const HEAVY_HUB = "services/recovery-heavy-transport";
+const JORDAN_PATHS = new Set(jordanPages.map((p) => p.path));
 function areaServed(path: string, locale: Locale) {
   const areas = path.startsWith(`${HEAVY_HUB}/`) ? heavyAreas[path.split("/").pop() ?? ""] : undefined;
   if (areas) return areas[locale].map((name) => ({ "@type": "City", name }));
-  return { "@type": "Country", name: locale === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia" };
+  const saudi = { "@type": "Country", name: locale === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia" };
+  // Saudi–Jordan cross-border pages (src/content/jordan.ts) serve both countries, as their visible copy says.
+  if (JORDAN_PATHS.has(path)) return [saudi, { "@type": "Country", name: locale === "ar" ? "الأردن" : "Jordan" }];
+  return saudi;
 }
 
 const home = (l: Locale) => (l === "ar" ? "الرئيسية" : "Home");
