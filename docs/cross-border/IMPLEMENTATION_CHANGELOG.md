@@ -25,6 +25,6 @@ Branch `claude/cross-border-transfers`, based on `vercel-repo/main` 224dce7. **N
 
 ## Facts sourced
 - Distances/times: Google Maps in-app browser, 30 Nov 2026 (listed per table with source line).
-- Causeway licensed-taxi rule: Gulf News (6 Sep 2026), Onmanorama (10 Sep 2026), ARY News (14 Sep 2026). Not yet confirmed on TGA site; worded as "news reports describe".
+- Causeway licensed-taxi permission: official Bahrain Ministry of Transportation and Telecommunications announcement, 5 Sep 2026, in coordination with Saudi TGA (https://www.mtt.gov.bh/news/transportation-ministry-announces-licensed-taxis-permitted-transport-passengers-king-fahd). Copy states it as a permission for licensed taxis, not an exclusive rule.
 - Official portals: ksavisa.sa, icp.gov.ae, u.ae, portal.moi.gov.qa, hayya.qa, evisa.gov.bh, kfca.sa, moi.gov.kw (reachable 30 Nov 2026).
 - Vehicle types: owner brief 30 Nov 2026 (partner network). Capacities published only for Staria (owner-confirmed 18 Nov).

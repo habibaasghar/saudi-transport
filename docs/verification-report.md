@@ -26,5 +26,5 @@ Owner to confirm: partner coverage for Tabuk and the north-west; "from" prices f
 - [OWNER] Which partners hold permits for each crossing (Causeway, Salwa, Al Batha, Al Khafji); same car through, or vehicle change at the border?
 - [OWNER] "From" prices per vehicle for cross-border routes (prices.ts entries exist, all null).
 - [OWNER] Specs/photos for GMC Yukon XL, Suburban, Tahoe, Land Cruiser, Mercedes S-Class (named in the brief as partner vehicles; no capacities published).
-- [VERIFY] Causeway licensed-taxi rule (from 6 Sep 2026) is sourced from news reports (Gulf News, Onmanorama, ARY); confirm on tga.gov.sa when reachable.
+- [VERIFIED 2026-11-30] Causeway licensed-taxi permission (from 6 Sep 2026): official Bahrain MTT announcement of 5 Sep 2026, in coordination with Saudi TGA (https://www.mtt.gov.bh/news/transportation-ministry-announces-licensed-taxis-permitted-transport-passengers-king-fahd). It is a permission for licensed taxis (vehicles max 5 years old), not a ban on other licensed carriers; copy worded accordingly.
 - [OWNER] Oman (Riyadh to Muscat via the Empty Quarter road): partner coverage? Demand seen in autocomplete.

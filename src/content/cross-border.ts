@@ -110,7 +110,7 @@ const hubCopy: L<Copy> = {
       },
       {
         h: "Which border each country uses",
-        p: ["Saudi Arabia has one practical road crossing for each of these neighbours, so the crossing is fixed by the destination, not chosen. What varies is the queue, which depends on the day, the hour and holidays."],
+        p: ["Bahrain, Qatar and the UAE each have one road crossing with Saudi Arabia, so the destination fixes the crossing. Kuwait has more than one; from Riyadh and the Eastern Province, Google Maps routes through Al Khafji. What varies is the queue, which depends on the day, the hour and holidays."],
         list: [
           "Bahrain: the King Fahd Causeway from the Al Khobar side, about 25 km of bridges and embankments with both countries' checks on the causeway. See [Saudi Arabia to Bahrain](services/cross-border-transfers/bahrain).",
           "Qatar: Salwa on the Saudi side and Abu Samra on the Qatari side, Qatar's only land border. See [Saudi Arabia to Qatar](services/cross-border-transfers/qatar).",
@@ -138,7 +138,7 @@ const hubCopy: L<Copy> = {
       },
       {
         h: "What RideSaudi is, and who drives",
-        p: ["RideSaudi is a booking and coordination service. We do not own a fleet; the journey is driven by an independent transport partner whose vehicle and driver are permitted for the crossing. Passenger carriage across borders is regulated: from September 2026, news reports describe the Saudi Transport General Authority and Bahrain's Ministry of Transportation allowing only licensed taxis that meet set standards to carry passengers across the King Fahd Causeway. We assign a crossing only to a partner who is permitted for it, and if none is available for your date we tell you rather than improvise."],
+        p: ["RideSaudi is a booking and coordination service. We do not own a fleet; the journey is driven by an independent transport partner whose vehicle and driver are permitted for the crossing. Passenger carriage across borders is regulated; for example, on 5 September 2026 [Bahrain's Ministry of Transportation and Telecommunications announced](https://www.mtt.gov.bh/news/transportation-ministry-announces-licensed-taxis-permitted-transport-passengers-king-fahd), in coordination with Saudi Arabia's Transport General Authority, that licensed taxis from both countries may carry passengers across the King Fahd Causeway from 6 September, with vehicles no more than five years old. We assign a crossing only to a partner who is permitted for it, and if none is available for your date we tell you rather than improvise."],
       },
       {
         h: "Documents: check the official sources",
@@ -188,7 +188,7 @@ const hubCopy: L<Copy> = {
       },
       {
         h: "أي منفذ تستخدمه كل دولة",
-        p: ["لكل دولة من هذه الدول منفذ بري عملي واحد مع السعودية، فالوجهة هي التي تحدد المنفذ. والمتغير هو الانتظار الذي يختلف باليوم والساعة والإجازات."],
+        p: ["للبحرين وقطر والإمارات منفذ بري واحد مع السعودية، فالوجهة هي التي تحدد المنفذ. أما الكويت فلها أكثر من منفذ، وتوجّه خرائط جوجل القادمين من الرياض والمنطقة الشرقية عبر الخفجي. والمتغير هو الانتظار الذي يختلف باليوم والساعة والإجازات."],
         list: [
           "البحرين: جسر الملك فهد من جهة الخبر، نحو 25 كم من الجسور والردم وإجراءات البلدين على الجسر. راجع [من السعودية إلى البحرين](services/cross-border-transfers/bahrain).",
           "قطر: منفذ سلوى من الجانب السعودي وأبو سمرة من الجانب القطري، وهو المنفذ البري الوحيد لقطر. راجع [من السعودية إلى قطر](services/cross-border-transfers/qatar).",
@@ -216,7 +216,7 @@ const hubCopy: L<Copy> = {
       },
       {
         h: "من نحن ومن يقود السيارة",
-        p: ["RideSaudi خدمة حجز وتنسيق، ولا نملك أسطولًا؛ يقود الرحلة شريك نقل مستقل تكون سيارته وسائقه مصرّحًا لهما بالعبور. ونقل الركاب عبر الحدود منظَّم: فمنذ سبتمبر 2026 تذكر التقارير الإخبارية أن الهيئة العامة للنقل في السعودية ووزارة المواصلات في البحرين سمحتا لسيارات الأجرة المرخصة التي تستوفي معايير محددة فقط بنقل الركاب عبر جسر الملك فهد. ولا نسند رحلة دولية إلا إلى شريك مصرّح له بها، وإن لم يتوفر شريك في تاريخك أخبرناك بذلك بدل الارتجال."],
+        p: ["RideSaudi خدمة حجز وتنسيق، ولا نملك أسطولًا؛ يقود الرحلة شريك نقل مستقل تكون سيارته وسائقه مصرّحًا لهما بالعبور. ونقل الركاب عبر الحدود منظَّم؛ فمثلًا [أعلنت وزارة المواصلات والاتصالات في البحرين](https://www.mtt.gov.bh/news/transportation-ministry-announces-licensed-taxis-permitted-transport-passengers-king-fahd) في 5 سبتمبر 2026، بالتنسيق مع الهيئة العامة للنقل في السعودية، السماح لسيارات الأجرة المرخصة من البلدين بنقل الركاب عبر جسر الملك فهد اعتبارًا من 6 سبتمبر، على ألا يزيد عمر السيارة على خمس سنوات. ولا نسند رحلة دولية إلا إلى شريك مصرّح له بها، وإن لم يتوفر شريك في تاريخك أخبرناك بذلك بدل الارتجال."],
       },
       {
         h: "الوثائق: راجع المصادر الرسمية",
@@ -306,17 +306,17 @@ const countries: Record<string, CountryPatch> = {
     },
     sections: {
       en: [
-        { h: "Licensed vehicles on the causeway", p: ["From September 2026, news reports describe the Saudi Transport General Authority and Bahrain's Ministry of Transportation allowing licensed taxis that meet set standards, including a vehicle age limit, to carry passengers across the causeway. Our quotation for a Bahrain trip states which permitted partner and vehicle will cross. Causeway status and rules are published by the [King Fahd Causeway Authority](https://kfca.sa/); Bahrain visas by [Bahrain eVisa](https://www.evisa.gov.bh/)."] },
+        { h: "Licensed vehicles on the causeway", p: ["On 5 September 2026 [Bahrain's Ministry of Transportation and Telecommunications announced](https://www.mtt.gov.bh/news/transportation-ministry-announces-licensed-taxis-permitted-transport-passengers-king-fahd), in coordination with Saudi Arabia's Transport General Authority, that licensed taxis from Bahrain and Saudi Arabia may carry passengers across the causeway from 6 September, provided the vehicles meet the technical requirements and are no more than five years old. Our quotation for a Bahrain trip states which permitted partner and vehicle will cross. Causeway status and rules are published by the [King Fahd Causeway Authority](https://kfca.sa/); Bahrain visas by [Bahrain eVisa](https://www.evisa.gov.bh/)."] },
         { h: "Routes to Bahrain", p: ["Most trips start in the Eastern Province, a short drive from the causeway; from Riyadh the causeway follows about four and a half hours on Route 40."], list: ["[Dammam, Al Khobar and Dhahran to Bahrain](services/intercity-transfers/dammam-to-bahrain), including King Fahd International Airport pickups", "[Riyadh to Manama](services/intercity-transfers/riyadh-to-manama), including King Khalid International Airport pickups"] },
       ],
       ar: [
-        { h: "السيارات المرخّصة على الجسر", p: ["منذ سبتمبر 2026 تذكر التقارير الإخبارية أن الهيئة العامة للنقل في السعودية ووزارة المواصلات في البحرين سمحتا لسيارات الأجرة المرخصة التي تستوفي معايير محددة، منها حد لعمر السيارة، بنقل الركاب عبر الجسر. ويذكر عرض السعر لرحلة البحرين الشريك والسيارة المصرّح لهما بالعبور. وتنشر [المؤسسة العامة لجسر الملك فهد](https://kfca.sa/) حالة الجسر وأنظمته، وتنشر [التأشيرة الإلكترونية للبحرين](https://www.evisa.gov.bh/) شروط التأشيرة."] },
+        { h: "السيارات المرخّصة على الجسر", p: ["في 5 سبتمبر 2026 [أعلنت وزارة المواصلات والاتصالات في البحرين](https://www.mtt.gov.bh/news/transportation-ministry-announces-licensed-taxis-permitted-transport-passengers-king-fahd)، بالتنسيق مع الهيئة العامة للنقل في السعودية، السماح لسيارات الأجرة المرخصة من البحرين والسعودية بنقل الركاب عبر الجسر اعتبارًا من 6 سبتمبر، بشرط استيفاء المتطلبات الفنية وألا يزيد عمر السيارة على خمس سنوات. ويذكر عرض السعر لرحلة البحرين الشريك والسيارة المصرّح لهما بالعبور. وتنشر [المؤسسة العامة لجسر الملك فهد](https://kfca.sa/) حالة الجسر وأنظمته، وتنشر [التأشيرة الإلكترونية للبحرين](https://www.evisa.gov.bh/) شروط التأشيرة."] },
         { h: "المسارات إلى البحرين", p: ["تبدأ أغلب الرحلات من المنطقة الشرقية على مسافة قصيرة من الجسر؛ أما من الرياض فيأتي الجسر بعد نحو أربع ساعات ونصف على الطريق 40."], list: ["[من الدمام والخبر والظهران إلى البحرين](services/intercity-transfers/dammam-to-bahrain)، ومنها الاستلام من مطار الملك فهد الدولي", "[من الرياض إلى المنامة](services/intercity-transfers/riyadh-to-manama)، ومنها الاستلام من مطار الملك خالد الدولي"] },
       ],
     },
     faqs: {
-      en: [{ q: "Can a taxi take me across the King Fahd Causeway?", a: "News reports from September 2026 say licensed taxis meeting set standards may now carry passengers across. Your quotation names the permitted partner and vehicle for your crossing." }],
-      ar: [{ q: "هل يمكن لسيارة أجرة أن تعبر بي جسر الملك فهد؟", a: "تذكر تقارير إخبارية منذ سبتمبر 2026 أن سيارات الأجرة المرخصة المستوفية للمعايير أصبح مسموحًا لها بنقل الركاب عبر الجسر. ويذكر عرض السعر الشريك والسيارة المصرّح لهما برحلتك." }],
+      en: [{ q: "Can a taxi take me across the King Fahd Causeway?", a: "Yes. Bahrain's Ministry of Transportation and Telecommunications announced that, from 6 September 2026, licensed taxis from Bahrain and Saudi Arabia may carry passengers across the causeway. Your quotation names the permitted partner and vehicle for your crossing." }],
+      ar: [{ q: "هل يمكن لسيارة أجرة أن تعبر بي جسر الملك فهد؟", a: "نعم. أعلنت وزارة المواصلات والاتصالات في البحرين السماح لسيارات الأجرة المرخصة من البحرين والسعودية بنقل الركاب عبر الجسر اعتبارًا من 6 سبتمبر 2026. ويذكر عرض السعر الشريك والسيارة المصرّح لهما برحلتك." }],
     },
   },
   [`${X}/kuwait`]: {
