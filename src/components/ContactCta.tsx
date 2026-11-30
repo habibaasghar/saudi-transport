@@ -40,6 +40,7 @@ export async function ContactCta({ kind, locale, topic, route, crossBorder = fal
       aria-label={aria}
       title={label}
       {...(kind === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...(kind === "whatsapp" && route ? { "data-wa-route": "" } : {})}
     >
       <Icon className="cta__icon" />
       {iconOnly ? <span className="sr-only">{label}</span> : <span>{label}</span>}

@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db, schema } from "../db/client";
-import { authClient } from "./supabase";
+import { authClient, authConfigured } from "./supabase";
 
 export type Role = "owner" | "admin" | "staff";
 export type AdminSession = { id: string; email: string; name: string; role: Role };
@@ -12,6 +12,8 @@ export type AdminSession = { id: string; email: string; name: string; role: Role
  * getSession) and then requires an active row in admin_users. Being a Supabase user is not enough.
  */
 export async function getAdmin(): Promise<AdminSession | null> {
+  // Without Supabase Auth nobody can sign in: answer "not signed in" instead of crashing the admin with a 500.
+  if (!authConfigured()) return null;
   const supabase = await authClient();
   const { data, error } = await supabase.auth.getUser();
   const email = data.user?.email?.toLowerCase();
