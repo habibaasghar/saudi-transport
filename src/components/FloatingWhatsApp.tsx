@@ -32,9 +32,10 @@ export function FloatingWhatsApp({ href, label, aria, locale, bar }: Props) {
     return () => io.disconnect();
   }, []);
 
-  // Heavy transport pages carry their own pre-filled message (vehicle, weight, locations): use it here too.
+  // Route and heavy transport pages carry their own pre-filled message (route, date, passengers, vehicle, or
+  // vehicle/weight/locations): the bar and floating button reuse it, so a tap on a phone keeps the route.
   const applyHeavyMessage = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.currentTarget.href = document.querySelector<HTMLAnchorElement>("main a[data-wa-heavy]")?.href ?? href;
+    e.currentTarget.href = document.querySelector<HTMLAnchorElement>("main a[data-wa-heavy], main a[data-wa-route]")?.href ?? href;
   };
 
   // Pages without a quote section (contact, legal) send the visitor to the homepage form.

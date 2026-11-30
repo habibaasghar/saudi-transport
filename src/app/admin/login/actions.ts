@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authClient } from "@/server/auth/supabase";
+import { authClient, authConfigured } from "@/server/auth/supabase";
 import { getAdmin } from "@/server/auth/session";
 import { allow } from "@/server/services/ratelimit";
 
@@ -12,6 +12,7 @@ const schema = z.object({ email: z.string().trim().email().max(200), password: z
 export type LoginState = { error?: string };
 
 export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
+  if (!authConfigured()) return { error: "CRM sign-in is not configured on this deployment." };
   const parsed = schema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: "Enter a valid email and password." };
   const { email, password } = parsed.data;

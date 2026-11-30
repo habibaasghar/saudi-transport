@@ -17,12 +17,12 @@ export function Analytics() {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a) return;
       const href = a.getAttribute("href") || "";
-      const where = a.closest("header") ? "header" : a.closest("footer") ? "footer" : a.classList.contains("wa-float") ? "floating" : "content";
+      const where = a.closest("header") ? "header" : a.closest("footer") ? "footer" : a.classList.contains("wa-float") ? "floating" : a.classList.contains("sticky-bar__wa") ? "sticky_bar" : "content";
       if (/^https:\/\/wa\.me\//.test(href)) {
         // Which service and language the click came from; a click is contact intent, never a booking.
-        const hero = document.querySelector<HTMLAnchorElement>("main a[data-wa-heavy]");
+        const hero = document.querySelector<HTMLAnchorElement>("main a[data-wa-heavy], main a[data-wa-route]");
         const heavy = hero?.dataset.waHeavy;
-        // Header and footer WhatsApp links carry the private-transfer message: on recovery and lowbed pages use the page's own.
+        // Header and footer WhatsApp links carry the private-transfer message: on route, recovery and lowbed pages use the page's own.
         if (where === "header" || where === "footer") {
           a.dataset.waBase ??= href;
           a.href = hero?.href ?? a.dataset.waBase;
