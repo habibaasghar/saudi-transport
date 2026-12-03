@@ -245,6 +245,7 @@ export const pageImages: Record<string, PageImage> = {
   "services/umrah-transport/jeddah-airport-to-makkah": images.makkah,
   "services/umrah-transport/makkah-ziyarat": images.makkah,
   "services/umrah-transport/makkah-train-station-transfer": images.haramainTrain,
+  "services/umrah-transport/jeddah-airport-to-madinah": images.madinah,
   "services/umrah-transport/madinah-train-station-transfer": images.madinah,
   "services/umrah-transport/madinah-ziyarat": images.madinah,
   "services/umrah-transport/family-umrah-transport": images.madinah,

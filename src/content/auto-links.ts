@@ -49,6 +49,7 @@ const PHRASES: Record<string, Pair> = {
   [`${S}/umrah-transport/jeddah-airport-to-makkah`]: [["Jeddah Airport to Makkah", "Jeddah airport to Makkah"], ["مطار جدة إلى مكة المكرمة", "مطار جدة إلى مكة"]],
   [`${S}/umrah-transport/makkah-ziyarat`]: [["Makkah ziyarat"], ["زيارات مكة المكرمة", "زيارات مكة"]],
   [`${S}/umrah-transport/madinah-ziyarat`]: [["Madinah ziyarat"], ["زيارات المدينة المنورة", "زيارات المدينة"]],
+  [`${S}/umrah-transport/jeddah-airport-to-madinah`]: [["Jeddah Airport to Madinah", "Jeddah airport to Madinah"], ["من مطار جدة إلى المدينة"]],
   [`${S}/umrah-transport/makkah-train-station-transfer`]: [["Makkah train station transfer", "Makkah station transfer"], ["التوصيل من محطة قطار مكة"]],
   [`${S}/umrah-transport/madinah-train-station-transfer`]: [["Madinah train station transfer", "Madinah station transfer"], ["التوصيل من محطة قطار المدينة"]],
   [`${S}/umrah-transport/family-umrah-transport`]: [["family Umrah transport", "Family Umrah transport"], ["نقل العائلات المعتمرة"]],
