@@ -55,6 +55,7 @@ import { stationPages, applyStationPages } from "./station-pages";
 import { crossBorderNewPages, applyCrossBorder } from "./cross-border";
 import { jeddahAirportToMadinah, applyJeddahGrowth } from "./jeddah-growth";
 import { jordanPages, applyJordan } from "./jordan";
+import { crossBorderReversePages, applyCrossBorderReverse } from "./cross-border-reverse";
 
 export const pages: ServicePage[] = [servicesHub, ...airportPages, ...umrahIntercityPages, ...eventLuxuryChauffeurPages, ...batch2Pages, ...batch3Routes, ...batch4, ...batch5, ...batch6, ...batch7, ...batch8Riyadh, ...batch9RiyadhCrossBorder, ...batch10RiyadhRoutes, ...batch11RiyadhRoutes, ...batch12GapRoutes, ...batch13EasternProvince, ...batch14OriginRoutes, ...batch15CitiesAirports, ...batch16ReverseAlulaRoutes, ...priorityRoutes, ...priorityRoutesB, ...priorityRoutesC, ...priorityRoutesD, ...batch17JeddahRoutes, ...batch18Locations, ...heavyHubAndCars, ...heavyRecovery, ...heavyTrailers, ...heavyMachines, ...heavyCities, madinahToRiyadh, jeddahToAlBaha, alBahaToJeddah];
 
@@ -90,7 +91,7 @@ applyGscGrowth(pages);
 applyCompetitorGapFaqs(pages);
 
 // Vehicle pages (./vehicle-pages.ts): each route in a vehicle's table links back to that vehicle page.
-pages.push(...vehiclePages, ...northWestAirportPages, ...routes3c, ...stationPages, ...crossBorderNewPages, ...jordanPages);
+pages.push(...vehiclePages, ...northWestAirportPages, ...routes3c, ...stationPages, ...crossBorderNewPages, ...jordanPages, ...crossBorderReversePages);
 applyNorthWestAirports(pages);
 applyRoutes3c(pages);
 applyBadrStop(pages);
@@ -103,6 +104,8 @@ pages.push(jeddahAirportToMadinah);
 applyJeddahGrowth(pages);
 // Saudi–Jordan cluster (./jordan.ts): runs after the cross-border hub rewrite so Jordan is added to the new hub.
 applyJordan(pages);
+// Inbound ("back") cross-border routes (./cross-border-reverse.ts), linked from the outbound pages and country hubs.
+applyCrossBorderReverse(pages);
 for (const [vehicle, v] of Object.entries(vehicleRoutes))
   for (const r of v.routes) {
     const page = pages.find((p) => p.path === r.path);

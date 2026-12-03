@@ -51,10 +51,13 @@ describe("booking -> CRM -> quotation", () => {
     expect(row).toMatchObject({ trip_type: "round_trip", return_date: "2030-04-15", return_time: "19:30", flight_no: "SV1020" });
   });
 
-  it("rejects missing email, bad phone and a return before departure", async () => {
-    const r1 = await call(booking({ email: "", phone: "12", tripType: "round_trip", returnDate: "2030-04-01", returnTime: "10:00" }));
+  it("rejects an invalid email, bad phone and a return before departure; email itself is optional", async () => {
+    const r1 = await call(booking({ email: "not-an-email", phone: "12", tripType: "round_trip", returnDate: "2030-04-01", returnTime: "10:00" }));
     expect(r1.status).toBe(422);
-    expect((await r1.json()).fields).toMatchObject({ email: "required", phone: "phone", returnDate: "returnDate" });
+    const f1 = (await r1.json()).fields;
+    expect(f1).toMatchObject({ email: "email", phone: "phone", returnDate: "returnDate" });
+    const r0 = await call(booking({ email: "", phone: "12" }));
+    expect((await r0.json()).fields.email).toBeUndefined();
     const r2 = await call(booking({ date: "2020-01-01" }));
     expect((await r2.json()).fields).toMatchObject({ date: "date" });
   });

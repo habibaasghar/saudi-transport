@@ -106,3 +106,21 @@ describe.skipIf(!process.env.DATABASE_URL)("cross-border lead pipeline (isolated
     expect(row.service_key).toBe("intercity");
   });
 });
+
+describe("inbound cross-border pages", () => {
+  it("exist with EN + AR, crossborder service and links back from the outbound pages", () => {
+    const inbound = ["bahrain-to-dammam", "bahrain-to-riyadh", "doha-to-riyadh", "kuwait-to-dammam", "kuwait-to-riyadh", "dubai-to-riyadh"].map((s) => `services/intercity-transfers/${s}`);
+    for (const path of inbound) {
+      const p = pages.find((x) => x.path === path);
+      expect(p, path).toBeDefined();
+      expect(p!.service).toBe("crossborder");
+      const linkedFrom = pages.filter((x) => x.path !== path && x.copy.en.sections.some((s) => [...s.p, ...(s.list ?? [])].some((t) => t.includes(`](${path})`))));
+      expect(linkedFrom.length, `${path} inline links`).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("email is optional but must be valid when given", () => {
+    const d = { ...emptyEnquiry(), service: "crossborder", pickup: "Manama", dropoff: "Riyadh", date: "2030-01-01", time: "08:00", passengers: "2", name: "T", phone: "+97330000000", consent: true };
+    expect(validateEnquiry({ ...d, email: "" })).toEqual({});
+    expect(validateEnquiry({ ...d, email: "bad" })).toEqual({ email: "email" });
+  });
+});

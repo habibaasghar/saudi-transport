@@ -400,7 +400,7 @@ export function EnquiryForm({ locale, defaultService, prefill, vehicle }: { loca
         <div className="grid">
           {Field({ name: "name", label: t("fields.name"), required: true, autoComplete: "name", maxLength: 160 })}
           {Field({ name: "phone", label: t("fields.phone"), hint: t("fields.phoneHint"), type: "tel", inputMode: "tel", required: true, autoComplete: "tel", maxLength: 20, dir: "ltr", placeholder: "+966 5X XXX XXXX" })}
-          {Field({ name: "email", label: t("fields.email"), hint: t("fields.emailHint"), type: "email", inputMode: "email", required: true, autoComplete: "email", maxLength: 160, dir: "ltr", wide: true })}
+          {Field({ name: "email", label: t("fields.email"), hint: t("fields.emailHint"), type: "email", inputMode: "email", autoComplete: "email", maxLength: 160, dir: "ltr", wide: true })}
           <div className="field field--wide">
             <label htmlFor={id("notes")}>{t(data.service === "crossborder" ? "fields.notesCrossBorder" : usesDuration(data.service) ? "fields.notesItinerary" : "fields.notes")}</label>
             <textarea id={id("notes")} name="notes" rows={3} maxLength={1500} value={data.notes} onChange={(e) => set("notes", e.target.value)} aria-describedby={data.service === "crossborder" ? `${uid}-notes-h` : undefined} />

@@ -79,10 +79,9 @@ export function validateEnquiry(d: EnquiryInput, today = new Date()): FieldError
   if (!d.name.trim()) e.name = "required";
   if (!d.phone.trim()) e.phone = "required";
   else if (!validPhone(d.phone)) e.phone = "phone";
-  // Email is required on the full booking form: the quotation PDF is emailed to it. The three-field quick form
-  // (src/lib/quick-quote.ts) stays WhatsApp-only and is validated on its own.
-  if (!d.email.trim()) e.email = "required";
-  else if (!EMAIL_RE.test(d.email.trim())) e.email = "email";
+  // Email is optional (owner, 2026-12-04): many customers only use WhatsApp, and the CRM sends the quotation PDF on
+  // WhatsApp when no email was given. The WhatsApp/phone number above stays required. A typed email must be valid.
+  if (d.email.trim() && !EMAIL_RE.test(d.email.trim())) e.email = "email";
   if (!d.date) e.date = "required";
   else {
     const picked = new Date(`${d.date}T00:00:00`);
