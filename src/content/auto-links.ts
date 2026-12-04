@@ -43,6 +43,10 @@ const CITY: Record<string, Pair> = {
   neom: [["NEOM"], ["نيوم"]],
   duba: [["Duba"], ["ضباء"]],
   umluj: [["Umluj"], ["أملج"]],
+  petra: [["Petra"], ["البتراء"]],
+  "dead-sea": [["the Dead Sea", "Dead Sea"], ["البحر الميت"]],
+  "wadi-rum": [["Wadi Rum"], ["وادي رم"]],
+  haql: [["Haql"], ["حقل"]],
 };
 
 const S = "services";
@@ -68,6 +72,7 @@ const PHRASES: Record<string, Pair> = {
   [`${S}/cross-border-transfers/uae`]: [["Saudi Arabia to the UAE"], ["من السعودية إلى الإمارات"]],
   [`${S}/cross-border-transfers/kuwait`]: [["Saudi Arabia to Kuwait"], ["من السعودية إلى الكويت"]],
   [`${S}/cross-border-transfers/jordan`]: [["Saudi Arabia to Jordan"], ["من السعودية إلى الأردن"]],
+  [`${S}/tourism-transport/jordan`]: [["private car with driver in Jordan", "private car with a driver in Jordan"], ["سيارة خاصة مع سائق في الأردن"]],
   [`${S}/group-transportation`]: [["group transportation", "group transport"], ["نقل المجموعات"]],
   [`${S}/group-transportation/family-transport`]: [["family transport"], ["توصيل العائلات"]],
   [`${S}/group-transportation/van-and-minibus`]: [["van or minibus", "van and minibus", "minibus"], ["حافلة صغيرة"]],
@@ -105,6 +110,8 @@ const AIRPORT: Record<string, Pair> = {
   "qassim-airport": [["Qassim airport", "Qassim Airport"], ["مطار القصيم"]],
   "al-ahsa-airport": [["Al Ahsa airport", "Al Ahsa Airport"], ["مطار الأحساء"]],
   "tabuk-airport": [["Prince Sultan bin Abdulaziz International Airport", "Tabuk airport", "Tabuk Airport"], ["مطار الأمير سلطان بن عبدالعزيز", "مطار تبوك"]],
+  "queen-alia-airport": [["Queen Alia International Airport", "Queen Alia Airport", "Queen Alia"], ["مطار الملكة علياء الدولي", "مطار الملكة علياء"]],
+  "aqaba-airport": [["King Hussein International Airport", "Aqaba airport", "Aqaba Airport"], ["مطار الملك الحسين الدولي", "مطار العقبة"]],
   "yanbu-airport": [["Prince Abdul Mohsin bin Abdulaziz International Airport", "Yanbu airport", "Yanbu Airport"], ["مطار الأمير عبدالمحسن بن عبدالعزيز", "مطار ينبع"]],
 };
 

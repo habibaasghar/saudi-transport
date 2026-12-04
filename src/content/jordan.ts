@@ -504,7 +504,7 @@ export const jordanPages: ServicePage[] = [
         h1: "NEOM and Haql to Aqaba by private car, via Al-Durra",
         eyebrow: "Cross-border · NEOM ⇄ Aqaba",
         answer: "A private NEOM to Aqaba transfer is a pre-booked car with a driver from a site or town in the NEOM area, or from Haql, to Aqaba in Jordan, and back. The usual crossing is Al-Durra on the Gulf of Aqaba coast, which Wikipedia places about 30 km from both Haql and Aqaba. RideSaudi quotes each trip from your exact pickup point and confirms it before you commit.",
-        summary: "A private road transfer from the NEOM area and Haql to Aqaba via the Al-Durra crossing.",
+        summary: "A private road transfer from NEOM sites to Aqaba via the Al-Durra crossing.",
         sections: [
           {
             h: "NEOM is a region, so start with the exact pickup",
@@ -513,9 +513,9 @@ export const jordanPages: ServicePage[] = [
             ],
           },
           {
-            h: "Haql to Aqaba: the shortest Saudi–Jordan road",
+            h: "Passing Haql on the way",
             p: [
-              "From Haql the road follows the coast north to the border. Wikipedia places the Al-Durra crossing about 30 km from Haql and about 30 km from Aqaba, which makes Haql to Aqaba the shortest cross-border drive between the two countries. The driving is short; the border is the part to plan for, so leave margin before any flight from Aqaba's King Hussein International Airport.",
+              "From the NEOM coast the road runs north to Haql, the last Saudi town before the Al-Durra crossing; from Haql, Rome2Rio puts Aqaba about 36 km away. So most of the driving from a NEOM site is on the Saudi side, and the border is the part to plan for: leave a margin before any flight from Aqaba's King Hussein International Airport.",
             ],
           },
           {
@@ -543,7 +543,7 @@ export const jordanPages: ServicePage[] = [
           ],
         },
         faqs: [
-          { q: "How far is Haql from Aqaba?", a: "Wikipedia places the Al-Durra crossing about 30 km from Haql and about 30 km from Aqaba. Border processing adds time that varies." },
+          { q: "Which NEOM sites can you collect from for Aqaba?", a: "Requests come from places such as Sharma and NEOM Bay Airport, Gayal, Magna and Oxagon. Send the site name or a map pin; coverage is confirmed in the quotation." },
           { q: "Which crossing do you use from NEOM to Aqaba?", a: "Normally Al-Durra on the Gulf of Aqaba coast, opposite the Haql area. The quotation confirms it." },
           { q: "Can you pick me up at Aqaba airport and take me to a NEOM site?", a: "You can request it from King Hussein International Airport. Site access is arranged with your host; the trip is quoted and confirmed before you commit." },
           { q: "Do you arrange regular transfers for NEOM project staff?", a: "You can request repeat or group trips. Give dates, numbers and the company name, and each trip is quoted and confirmed." },
@@ -556,7 +556,7 @@ export const jordanPages: ServicePage[] = [
         h1: "من نيوم وحقل إلى العقبة بسيارة خاصة عبر منفذ الدرة",
         eyebrow: "عبر الحدود · نيوم ⇄ العقبة",
         answer: "التوصيل الخاص من نيوم إلى العقبة سيارة بسائق محجوزة مسبقًا من موقع أو بلدة في منطقة نيوم، أو من حقل، إلى العقبة في الأردن، والعكس. والمنفذ المعتاد هو الدرة على ساحل خليج العقبة، وتضعه ويكيبيديا على بعد نحو 30 كم من حقل ومن العقبة. تُسعِّر RideSaudi كل رحلة من نقطة استقبالك بالضبط وتؤكدها قبل أن تلتزم.",
-        summary: "توصيل بري خاص من منطقة نيوم وحقل إلى العقبة عبر منفذ الدرة.",
+        summary: "توصيل بري خاص من مواقع نيوم إلى العقبة عبر منفذ الدرة.",
         sections: [
           {
             h: "نيوم منطقة واسعة، فابدأ بنقطة الاستقبال",
@@ -565,9 +565,9 @@ export const jordanPages: ServicePage[] = [
             ],
           },
           {
-            h: "من حقل إلى العقبة: أقصر طريق بين السعودية والأردن",
+            h: "المرور بحقل في الطريق",
             p: [
-              "من حقل يتبع الطريق الساحل شمالًا إلى الحدود. وتضع ويكيبيديا منفذ الدرة على بعد نحو 30 كم من حقل ونحو 30 كم من العقبة، فتكون رحلة حقل إلى العقبة أقصر رحلة برية بين البلدين. القيادة قصيرة، والمنفذ هو ما يحتاج تخطيطًا، فاترك هامشًا قبل أي رحلة طيران من مطار الملك الحسين الدولي في العقبة.",
+              "من ساحل نيوم يتجه الطريق شمالًا إلى حقل، آخر بلدة سعودية قبل منفذ الدرة؛ ومن حقل يضع روم تو ريو العقبة على بعد نحو 36 كم. فمعظم القيادة من مواقع نيوم داخل السعودية، والمنفذ هو ما يحتاج تخطيطًا: اترك هامشًا قبل أي رحلة طيران من مطار الملك الحسين الدولي في العقبة.",
             ],
           },
           {
@@ -595,7 +595,7 @@ export const jordanPages: ServicePage[] = [
           ],
         },
         faqs: [
-          { q: "كم المسافة من حقل إلى العقبة؟", a: "تضع ويكيبيديا منفذ الدرة على بعد نحو 30 كم من حقل ونحو 30 كم من العقبة، وتضيف إجراءات المنفذ وقتًا يتفاوت." },
+          { q: "من أي مواقع في نيوم يمكنكم الاستقبال إلى العقبة؟", a: "تصلنا الطلبات من أماكن مثل شرما ومطار خليج نيوم وقيال ومقنا وأوكساجون. أرسل اسم الموقع أو موقعًا على الخريطة، وتُؤكَّد التغطية في عرض السعر." },
           { q: "ما المنفذ المستخدم من نيوم إلى العقبة؟", a: "عادةً منفذ الدرة على ساحل خليج العقبة مقابل منطقة حقل، ويؤكده عرض السعر." },
           { q: "هل يمكنكم استقبالي في مطار العقبة وإيصالي إلى موقع في نيوم؟", a: "يمكنك طلب ذلك من مطار الملك الحسين الدولي. يُرتَّب دخول الموقع مع الجهة المستضيفة، وتُسعَّر الرحلة وتُؤكَّد قبل أن تلتزم." },
           { q: "هل توفرون توصيلًا متكررًا لموظفي مشاريع نيوم؟", a: "يمكنك طلب رحلات متكررة أو جماعية. أرسل التواريخ والأعداد واسم الشركة، وتُسعَّر كل رحلة وتُؤكَّد." },
@@ -1027,8 +1027,8 @@ const addLinks: { path: string; section: number | string; related: string; text:
     section: 1,
     related: NEOM_AQABA,
     text: {
-      en: "Travellers heading on to Jordan by road can plan [NEOM and Haql to Aqaba](services/intercity-transfers/neom-to-aqaba) or the wider [Saudi Arabia to Jordan](services/cross-border-transfers/jordan) options.",
-      ar: "ومن يكمل برًّا إلى الأردن يمكنه التخطيط عبر صفحة [من نيوم وحقل إلى العقبة](services/intercity-transfers/neom-to-aqaba) أو خيارات [التوصيل من السعودية إلى الأردن](services/cross-border-transfers/jordan).",
+      en: "Travellers heading on to Jordan by road can plan [NEOM to Aqaba](services/intercity-transfers/neom-to-aqaba) or the wider [Saudi Arabia to Jordan](services/cross-border-transfers/jordan) options.",
+      ar: "ومن يكمل برًّا إلى الأردن يمكنه التخطيط عبر صفحة [من نيوم إلى العقبة](services/intercity-transfers/neom-to-aqaba) أو خيارات [التوصيل من السعودية إلى الأردن](services/cross-border-transfers/jordan).",
     },
   },
   {
@@ -1068,11 +1068,11 @@ export function applyJordan(pages: ServicePage[]) {
   if (!hub) throw new Error("jordan: cross-border hub missing");
   const add: Record<Locale, [string, string]> = {
     en: [
-      "Jordan: [Tabuk to Amman](services/intercity-transfers/tabuk-to-amman), [Tabuk to Aqaba](services/intercity-transfers/tabuk-to-aqaba), [NEOM and Haql to Aqaba](services/intercity-transfers/neom-to-aqaba), [Riyadh to Amman](services/intercity-transfers/riyadh-to-amman)",
+      "Jordan: [Tabuk to Amman](services/intercity-transfers/tabuk-to-amman), [Tabuk to Aqaba](services/intercity-transfers/tabuk-to-aqaba), [NEOM to Aqaba](services/intercity-transfers/neom-to-aqaba), [Riyadh to Amman](services/intercity-transfers/riyadh-to-amman)",
       "Jordan: three crossings, so the route decides: Al-Haditha / Al-Omari from the interior and Riyadh, Halat Ammar / Al-Mudawwara from Tabuk towards Amman, and the Haql area / Al-Durra on the Gulf of Aqaba coast. See [Saudi Arabia to Jordan](services/cross-border-transfers/jordan).",
     ],
     ar: [
-      "الأردن: [من تبوك إلى عمّان](services/intercity-transfers/tabuk-to-amman)، [من تبوك إلى العقبة](services/intercity-transfers/tabuk-to-aqaba)، [من نيوم وحقل إلى العقبة](services/intercity-transfers/neom-to-aqaba)، [من الرياض إلى عمّان](services/intercity-transfers/riyadh-to-amman)",
+      "الأردن: [من تبوك إلى عمّان](services/intercity-transfers/tabuk-to-amman)، [من تبوك إلى العقبة](services/intercity-transfers/tabuk-to-aqaba)، [من نيوم إلى العقبة](services/intercity-transfers/neom-to-aqaba)، [من الرياض إلى عمّان](services/intercity-transfers/riyadh-to-amman)",
       "الأردن: ثلاثة منافذ، فالمسار هو الذي يحدد: الحديثة / العمري من وسط المملكة والرياض، وحالة عمار / المدورة من تبوك نحو عمّان، ومنطقة حقل / الدرة على ساحل خليج العقبة. راجع [من السعودية إلى الأردن](services/cross-border-transfers/jordan).",
     ],
   };

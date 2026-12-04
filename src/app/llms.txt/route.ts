@@ -43,6 +43,11 @@ export function GET() {
 - Private intercity routes from Jeddah, each requestable in both directions: Riyadh, Dammam, AlUla, Jazan, Abha, Makkah, Madinah, Taif and Yanbu. Each direction has its own page (for example /en/services/intercity-transfers/jeddah-to-dammam/ and /en/services/intercity-transfers/dammam-to-jeddah/; Arabic under /ar/).
 - Distances quoted on route pages are approximate public mapping figures before stops; prices and availability are confirmed per quotation.
 
+## Jordan coverage
+- Inside Jordan (private car with a driver, quoted per trip): ${SITE_URL}/en/services/tourism-transport/jordan/ (Arabic: ${SITE_URL}/ar/services/tourism-transport/jordan/). Queen Alia International Airport (AMM) and Aqaba King Hussein International Airport (AQJ) transfers; Amman to Petra, the Dead Sea, Wadi Rum and Aqaba; Aqaba to Petra and Wadi Rum; Petra to Wadi Rum; Dead Sea to Petra. Each route page covers both directions.
+- Saudi Arabia to Jordan by road: ${SITE_URL}/en/services/cross-border-transfers/jordan/ (crossings: Al-Haditha/Al-Omari, Halat Ammar/Al-Mudawwara, Haql area/Al-Durra). Routes: Tabuk to Amman, Tabuk to Aqaba, Haql to Aqaba, NEOM to Aqaba, Duba to Aqaba, Umluj to Aqaba, Riyadh to Amman.
+- Ordinary cars stop at the Wadi Rum Visitor Centre or Rum village; desert camps use licensed 4x4s inside the protected area. Entry tickets, guides, visas and border processing are not included or promised.
+
 ## Heavy transport, satha recovery and machinery haulage
 - Category hub: ${SITE_URL}/en/services/recovery-heavy-transport/ (Arabic: ${SITE_URL}/ar/services/recovery-heavy-transport/)
 - Recovery trucks (satha, flatbed tow truck) for broken-down and accident cars and SUVs, hydraulic (full-down) satha on request, truck and heavy vehicle recovery by lowbed or tow truck when a partner confirms it, car transport between cities, lowbed and flatbed trailer transport (arranged per move with tractor head and driver), excavator, wheel loader (shuwel), forklift and crane transport, oversized loads and industrial machinery relocation.
