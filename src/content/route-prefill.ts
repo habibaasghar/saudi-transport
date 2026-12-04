@@ -93,5 +93,13 @@ export const routePrefill: Record<string, Pair> = {
   [`${I}/abha-to-riyadh`]: p(["Abha", "Riyadh"], ["أبها", "الرياض"]),
   [`${I}/abha-to-jeddah`]: p(["Abha", "Jeddah"], ["أبها", "جدة"]),
   "services/umrah-transport/jeddah-airport-to-makkah": p(["Jeddah Airport (JED)", "Makkah"], ["مطار جدة (JED)", "مكة المكرمة"]),
+  [`${I}/dammam-to-makkah`]: p(["Dammam", "Makkah"], ["الدمام", "مكة المكرمة"]),
+  [`${I}/dammam-to-madinah`]: p(["Dammam", "Madinah"], ["الدمام", "المدينة المنورة"]),
+  [`${I}/madinah-to-taif`]: p(["Madinah", "Taif"], ["المدينة المنورة", "الطائف"]),
+  [`${I}/makkah-to-yanbu`]: p(["Makkah", "Yanbu"], ["مكة المكرمة", "ينبع"]),
+  [`${I}/hail-to-alula`]: p(["Hail", "AlUla"], ["حائل", "العلا"]),
+  [`${I}/yanbu-to-alula`]: p(["Yanbu", "AlUla"], ["ينبع", "العلا"]),
+  "services/umrah-transport/madinah-airport-to-makkah": p(["Madinah Airport (MED)", "Makkah"], ["مطار المدينة (MED)", "مكة المكرمة"]),
+  "services/umrah-transport/miqat-transfers": p(["Makkah hotel", "Masjid Aisha (Taneem) and back"], ["فندق في مكة", "مسجد عائشة (التنعيم) والعودة"]),
   "services/umrah-transport/jeddah-airport-to-madinah": p(["Jeddah Airport (JED)", "Madinah"], ["مطار جدة (JED)", "المدينة المنورة"]),
 };

@@ -57,6 +57,8 @@ import { jeddahAirportToMadinah, applyJeddahGrowth } from "./jeddah-growth";
 import { jordanPages, applyJordan } from "./jordan";
 import { crossBorderReversePages, applyCrossBorderReverse } from "./cross-border-reverse";
 import { jordanDomesticPages, applyJordanDomestic } from "./jordan-domestic";
+import { growthRoutePages, applyGrowth20261204 } from "./growth-2026-12-04";
+import { moreVehiclePages } from "./fleet-growth-2026-12-04";
 
 export const pages: ServicePage[] = [servicesHub, ...airportPages, ...umrahIntercityPages, ...eventLuxuryChauffeurPages, ...batch2Pages, ...batch3Routes, ...batch4, ...batch5, ...batch6, ...batch7, ...batch8Riyadh, ...batch9RiyadhCrossBorder, ...batch10RiyadhRoutes, ...batch11RiyadhRoutes, ...batch12GapRoutes, ...batch13EasternProvince, ...batch14OriginRoutes, ...batch15CitiesAirports, ...batch16ReverseAlulaRoutes, ...priorityRoutes, ...priorityRoutesB, ...priorityRoutesC, ...priorityRoutesD, ...batch17JeddahRoutes, ...batch18Locations, ...heavyHubAndCars, ...heavyRecovery, ...heavyTrailers, ...heavyMachines, ...heavyCities, madinahToRiyadh, jeddahToAlBaha, alBahaToJeddah];
 
@@ -109,6 +111,9 @@ applyJordan(pages);
 applyCrossBorderReverse(pages);
 // Inside-Jordan cluster (./jordan-domestic.ts): hub, Queen Alia + Aqaba airports, 8 routes, Haql–Aqaba.
 applyJordanDomestic(pages);
+// Competitor gap pass 2026-12-04 (./growth-2026-12-04.ts, ./fleet-growth-2026-12-04.ts): 8 routes + Suburban, Tahoe, sedan.
+pages.push(...growthRoutePages, ...moreVehiclePages);
+applyGrowth20261204(pages);
 for (const [vehicle, v] of Object.entries(vehicleRoutes))
   for (const r of v.routes) {
     const page = pages.find((p) => p.path === r.path);

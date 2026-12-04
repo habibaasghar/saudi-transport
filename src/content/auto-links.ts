@@ -59,6 +59,8 @@ const PHRASES: Record<string, Pair> = {
   [`${S}/umrah-transport/makkah-ziyarat`]: [["Makkah ziyarat"], ["زيارات مكة المكرمة", "زيارات مكة"]],
   [`${S}/umrah-transport/madinah-ziyarat`]: [["Madinah ziyarat"], ["زيارات المدينة المنورة", "زيارات المدينة"]],
   [`${S}/umrah-transport/jeddah-airport-to-madinah`]: [["Jeddah Airport to Madinah", "Jeddah airport to Madinah"], ["من مطار جدة إلى المدينة"]],
+  [`${S}/umrah-transport/madinah-airport-to-makkah`]: [["Madinah Airport to Makkah", "Madinah airport to Makkah"], ["من مطار المدينة إلى مكة"]],
+  [`${S}/umrah-transport/miqat-transfers`]: [["Miqat transfers", "miqat transfer", "Masjid Aisha"], ["التوصيل إلى المواقيت", "التوصيل إلى الميقات", "مسجد عائشة"]],
   [`${S}/umrah-transport/makkah-train-station-transfer`]: [["Makkah train station transfer", "Makkah station transfer"], ["التوصيل من محطة قطار مكة"]],
   [`${S}/umrah-transport/madinah-train-station-transfer`]: [["Madinah train station transfer", "Madinah station transfer"], ["التوصيل من محطة قطار المدينة"]],
   [`${S}/umrah-transport/family-umrah-transport`]: [["family Umrah transport", "Family Umrah transport"], ["نقل العائلات المعتمرة"]],
@@ -96,6 +98,9 @@ const PHRASES: Record<string, Pair> = {
   "luxury-transportation/luxury-suv": [["luxury SUV"], []],
   "luxury-transportation/vip-delegation-transport": [["VIP delegations", "delegations"], ["الوفود"]],
   "fleet/gmc-yukon-with-driver": [["GMC Yukon", "GMC"], ["جمس يوكن", "جمس"]],
+  "fleet/chevrolet-suburban-with-driver": [["Chevrolet Suburban", "Suburban"], ["شيفروليه سوبربان", "سوبربان"]],
+  "fleet/chevrolet-tahoe-with-driver": [["Chevrolet Tahoe", "Tahoe"], ["شيفروليه تاهو", "تاهو"]],
+  "fleet/sedan-with-driver": [["sedan with a driver", "private sedan"], ["سيدان خاصة مع سائق", "سيدان مع سائق"]],
   "fleet/hyundai-staria-with-driver": [["Hyundai Staria", "Staria"], ["هيونداي ستاريا", "ستاريا"]],
   fleet: [["vehicle by group size", "vehicles you can request"], ["المركبات المتاحة"]],
 };

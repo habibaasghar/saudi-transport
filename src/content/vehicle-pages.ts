@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/routing";
 import type { PriceVehicle } from "./prices";
 import type { ServicePage } from "./types";
+import { moreVehicleRoutes } from "./fleet-growth-2026-12-04";
 
 /**
  * Vehicle pages under /fleet/ (master brief Phase 3A, 2026-11-27).
@@ -58,7 +59,7 @@ export const vehicleRoutes: Record<string, VehicleRoutes> = {
     vehicle: "staria",
     formValue: "Hyundai Staria",
     routes: [
-      r(`${S}/umrah-transport/jeddah-airport-to-makkah`, "about 98 km", "نحو 98 كم", "about 1 h 05 min", "نحو 1 س 05 د"),
+      r(`${S}/umrah-transport/jeddah-airport-to-makkah`, "about 94 km", "نحو 94 كم", "about 1 h 09 min", "نحو 1 س 09 د"),
       r(`${I}/makkah-to-madinah`, "about 436 km", "نحو 436 كم", "about 4 h 20 min", "نحو 4 س 20 د"),
       r(`${I}/madinah-to-makkah`, "about 420 to 450 km", "نحو 420 إلى 450 كم", "4 to 5 h", "4 إلى 5 س"),
       r(`${I}/jeddah-to-madinah`, "about 404 km", "نحو 404 كم", "about 4 h 07 min", "نحو 4 س 07 د"),
@@ -69,6 +70,8 @@ export const vehicleRoutes: Record<string, VehicleRoutes> = {
     ],
   },
 };
+
+Object.assign(vehicleRoutes, moreVehicleRoutes);
 
 export const vehiclePages: ServicePage[] = [
   {

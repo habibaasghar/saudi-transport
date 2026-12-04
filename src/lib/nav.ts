@@ -36,6 +36,7 @@ export const navItems: readonly NavItem[] = [
       `${I}/riyadh-to-jeddah`,
       `${I}/jeddah-to-riyadh`,
       `${I}/riyadh-to-makkah`,
+      `${I}/dammam-to-makkah`,
       `${I}/riyadh-to-manama`,
       `${I}/dammam-to-bahrain`,
     ],
@@ -53,7 +54,7 @@ export const navItems: readonly NavItem[] = [
   {
     key: "umrah",
     href: "/services/umrah-transport",
-    children: [U, `${U}/jeddah-airport-to-makkah`, `${U}/jeddah-airport-to-madinah`, `${U}/makkah-ziyarat`, `${U}/madinah-ziyarat`, `${U}/makkah-train-station-transfer`, `${U}/madinah-train-station-transfer`, `${U}/family-umrah-transport`, `${U}/private-umrah-chauffeur`],
+    children: [U, `${U}/jeddah-airport-to-makkah`, `${U}/jeddah-airport-to-madinah`, `${U}/madinah-airport-to-makkah`, `${U}/miqat-transfers`, `${U}/makkah-ziyarat`, `${U}/madinah-ziyarat`, `${U}/makkah-train-station-transfer`, `${U}/madinah-train-station-transfer`, `${U}/family-umrah-transport`, `${U}/private-umrah-chauffeur`],
   },
   { key: "luxury", href: "/luxury-transportation" },
   { key: "events", href: "/services/event-transportation" },
