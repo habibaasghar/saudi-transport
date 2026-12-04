@@ -851,6 +851,7 @@ const aqabaWadiRum = page({
       { q: "Can you collect us from Aqaba airport for Wadi Rum?", a: "Yes. Send the flight and camp name; the airport is on the north side of Aqaba, on the way to Wadi Rum." },
       { q: "Can we do Wadi Rum as a day trip from Aqaba?", a: "Yes. Book the jeep tour with a camp or at the Visitor Centre, and ask for the car to wait or return at a set time." },
       { q: "Is Wadi Rum closer to Aqaba or to Petra?", a: "To Aqaba: about 70 km to the Visitor Centre, against roughly 113 km from Petra. Aqaba is also the nearest airport." },
+      { q: "Can the camp's 4x4 meet us in Aqaba instead?", a: "Some camps offer their own transfers; most meet guests at the Visitor Centre or Rum village. If your camp only meets there, book the Aqaba leg as a private car and send us the camp's contact." },
     ],
   },
   ar: {
@@ -894,6 +895,7 @@ const aqabaWadiRum = page({
       { q: "هل تستقبلوننا من مطار العقبة إلى وادي رم؟", a: "نعم. أرسل رقم الرحلة واسم المخيم، فالمطار في الطرف الشمالي من العقبة على طريق وادي رم." },
       { q: "هل يمكن زيارة وادي رم في يوم واحد من العقبة؟", a: "نعم. احجز جولة الدفع الرباعي مع مخيم أو في مركز الزوار، واطلب أن تنتظر السيارة أو تعود في وقت محدد." },
       { q: "هل وادي رم أقرب إلى العقبة أم إلى البتراء؟", a: "إلى العقبة: نحو 70 كم حتى مركز الزوار مقابل نحو 113 كم من البتراء، والعقبة أيضًا أقرب مطار إليه." },
+      { q: "هل يمكن أن تستقبلنا سيارة المخيم في العقبة بدلًا من ذلك؟", a: "بعض المخيمات تقدّم توصيلها الخاص، لكن معظمها يستقبل الضيوف عند مركز الزوار أو قرية رم. فإن كان مخيمك لا يستقبل إلا هناك فاحجز مرحلة العقبة بسيارة خاصة وأرسل لنا رقم المخيم." },
     ],
   },
 });
