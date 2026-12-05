@@ -119,3 +119,15 @@ Every URL below was checked live on 29 Nov 2026: it returns 200, is index/follow
 - Tick the day off here and note anything Search Console reported ("URL is on Google", "Discovered – currently not indexed", errors).
 - Bing does not need this: all new and changed pages were already sent to Bing through IndexNow.
 - In two weeks, check Search Console → Pages → indexed count (it was 7 of 337 on 26 Nov).
+
+## Progress log
+
+### 4 Dec 2026 (signed in as inforidesaudi@gmail.com; quota ran out after 10 requests)
+
+**Already on Google (no request needed):** EN + AR airport hub, EN + AR jeddah-to-makkah, EN jeddah-to-madinah, AR riyadh-to-jeddah, AR jeddah-to-alula, EN + AR makkah-train-station-transfer, EN + AR madinah-train-station-transfer, EN gmc-yukon-with-driver, EN hyundai-staria-with-driver.
+
+**Indexing requested (10):** AR umrah jeddah-airport-to-makkah, AR makkah-to-madinah, EN madinah-to-alula, AR madinah-to-alula, AR jeddah-to-madinah, EN riyadh-to-dammam, AR riyadh-to-dammam, AR riyadh-airport, AR madinah-airport, AR hyundai-staria-with-driver.
+
+**Next time, start here:** AR gmc-yukon-with-driver (hit the quota), then Day 4.
+
+Notes: the Pages report still showed 13 indexed (last updated 30 Nov), while URL Inspection showed the pages above as indexed, so the report lags. One request failed with "Something went wrong" and worked after waiting a minute. Inspect each URL before requesting: many are already indexed and need no quota.
