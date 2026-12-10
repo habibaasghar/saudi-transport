@@ -77,6 +77,13 @@ Known test failures in a clean checkout: enquiry/CRM/PDF tests need Supabase env
 5. Redirect chain investigation and recommendation (docs, local).
 6. URL-by-URL audit of the 12 submitted URLs (this file, section 5).
 7. **AlUla distance guide** (`src/content/blog/alula-distance-hub.ts`, EN+AR): one table with road distance and driving time from Tabuk, Madinah, Yanbu, Hail, Jeddah, Riyadh, Dammam; every figure copied from the matching route page; links to each route, the AlUla tourism page and the AlUla airport page; six inbound links added from the AlUla route pages. Risk: it competes with the route pages for the same distance queries; the Madinah queries stay with the existing Madinah guide. Review in 4 weeks: if the route pages lose rank, add a canonical-style differentiation or fold the table into the pages.
+7b. **AlUla distance guide strengthened (2026-12-11, local):**
+   - Found a real inconsistency: the live Madinah guide FAQ gave Yanbu 362 km / 4 h 43, Tabuk 3 h 12 and Hail 5 h 28, while the route pages say 359 km / 4 h 39, 298 km / 3 h 29 and 428 km / 5 h 11. The FAQ now uses the route-page figures and points to the new guide.
+   - Still different, left as is: the AlUla tourism page table (src/content/gsc-growth.ts) and one Arabic row in enrich-batch5.ts keep the 24 Nov "to AlUla Old Town" readings (Yanbu 362, Tabuk 3 h 12, Hail 5 h 28). I could not re-measure them, so they need the owner or a fresh Google Maps check to pick one set. The guide carries a note that start and end points differ between pages.
+   - Added the spelling variants Search Console shows: "Al Ula / Medina" (EN) and "حايل" (AR) as FAQ wording, plus a Madinah FAQ that points to the Madinah guide (which keeps the Madinah queries).
+   - Reciprocal link: the Madinah guide now lists the distance guide as a related guide.
+   - Verified: tsc clean, 25 tests pass, production build OK, audit 514 URLs all 0.
+   - Cannot measure yet: the guide is not deployed, so Search Console has no data for it. Check impressions and position 2 and 4 weeks after deploy.
 8. Price table rows added (still empty) for the seven route pages that were missing from `PRICE_FROM`, so prices will show on them once the owner supplies numbers. Nothing is published while all values are null.
 
 ## 7. Pricing: exact pages needing price content

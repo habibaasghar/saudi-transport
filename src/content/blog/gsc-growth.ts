@@ -23,7 +23,7 @@ export const guidePatches: Record<string, Record<Locale, Patch>> = {
       addFaqs: [
         { q: "Is there a train from Madinah to AlUla?", a: "No. The Haramain High Speed Railway links Madinah with Jeddah and Makkah but does not run to AlUla, so the journey is made by road or air." },
         { q: "Is there a bus or a taxi from Madinah to AlUla?", a: "Check intercity bus operators for current timetables and stops. A city taxi may not accept a 338 km trip, so many families pre-book a private car with a driver that goes from hotel door to resort door." },
-        { q: "How far is AlUla from Yanbu, Tabuk or Hail?", a: "By car on Google Maps: Yanbu about 362 km and 4 hours 43 minutes, Tabuk about 3 hours 12 minutes, and Hail about 428 km and 5 hours 28 minutes, all without stops." },
+        { q: "How far is AlUla from Yanbu, Tabuk or Hail?", a: "By car on Google Maps, before stops: Yanbu about 359 km and 4 hours 39 minutes, Tabuk about 298 km and 3 hours 29 minutes, and Hail about 428 km and 5 hours 11 minutes. The AlUla distance guide compares these and the other cities in one table." },
       ],
     },
     ar: {
@@ -35,7 +35,7 @@ export const guidePatches: Record<string, Record<Locale, Patch>> = {
       addFaqs: [
         { q: "من المدينة للعلا كم ساعة بالسيارة؟", a: "قرابة 3 ساعات و40 دقيقة عبر طريق 328 بلا توقف، ومع توقف للراحة احسب أربع ساعات إلى خمس." },
         { q: "هل يوجد قطار من المدينة إلى العلا؟", a: "لا. يربط قطار الحرمين السريع المدينة بجدة ومكة ولا يصل إلى العلا، فتكون الرحلة بالسيارة أو الطائرة." },
-        { q: "كم تبعد العلا عن ينبع وتبوك وحائل؟", a: "بالسيارة على خرائط جوجل ودون توقف: ينبع نحو 362 كم و4 ساعات و43 دقيقة، وتبوك نحو 3 ساعات و12 دقيقة، وحائل نحو 428 كم و5 ساعات و28 دقيقة." },
+        { q: "كم تبعد العلا عن ينبع وتبوك وحائل؟", a: "بالسيارة على خرائط جوجل وقبل التوقفات: ينبع نحو 359 كم و4 ساعات و39 دقيقة، وتبوك نحو 298 كم و3 ساعات و29 دقيقة، وحائل نحو 428 كم و5 ساعات و11 دقيقة. ويقارن دليل مسافات العلا بين هذه المدن وغيرها في جدول واحد." },
       ],
     },
   },

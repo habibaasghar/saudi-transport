@@ -62,7 +62,7 @@ export const alulaDistanceHubPost: BlogPost = {
         {
           h: "What to remember when you plan the drive",
           p: [
-            "Distances are measured to AlUla town. The resorts, Elephant Rock and the Hegra site are spread out on desert roads, so give your exact hotel or resort when you ask for a car. Hegra and some other sites are visited through the official operator with ticketed or guided access; book those yourself. A private car with a driver can take you from your starting city to your AlUla address and wait for a return, and the quotation, not this guide, confirms the vehicle and the plan. See also [AlUla private transportation](services/tourism-transport/alula).",
+            "Distances are measured to AlUla town. The resorts, Elephant Rock and the Hegra site are spread out on desert roads, so give your exact hotel or resort when you ask for a car. Hegra and some other sites are visited through the official operator with ticketed or guided access; book those yourself. Times on other pages can differ by a few minutes because each page states its own start and end point; the figures here match the route pages. A private car with a driver can take you from your starting city to your AlUla address and wait for a return, and the quotation, not this guide, confirms the vehicle and the plan. See also [AlUla private transportation](services/tourism-transport/alula).",
           ],
         },
       ],
@@ -81,6 +81,7 @@ export const alulaDistanceHubPost: BlogPost = {
         ],
       },
       faqs: [
+        { q: "How far is Al Ula from Medina (Madinah)?", a: "About 338 km, around 3 hours 40 minutes before stops. The road, rest stops and the best time to leave are in the Madinah to AlUla guide." },
         { q: "How far is AlUla from Hail?", a: "About 428 km by road on Route 70, around 5 hours 11 minutes of driving before stops. It is the usual second day of a drive from Riyadh to AlUla." },
         { q: "How far is AlUla from Yanbu?", a: "About 359 km on Route 328, around 4 hours 39 minutes before stops, from the Red Sea coast into the desert." },
         { q: "How far is AlUla from Riyadh?", a: "About 1,041 km, around 11 hours 14 minutes of driving before stops. Most people split it with a night in Hail." },
@@ -118,7 +119,7 @@ export const alulaDistanceHubPost: BlogPost = {
         {
           h: "ما الذي تتذكره عند تخطيط الرحلة",
           p: [
-            "المسافات محسوبة إلى بلدة العلا. أما المنتجعات وجبل الفيل وموقع الحِجر فتتفرق على طرق صحراوية، فاذكر اسم فندقك أو منتجعك بدقة عند طلب السيارة. ويُزار الحِجر وبعض المواقع الأخرى عبر الجهة المشغلة الرسمية بتذاكر أو جولات مرافقة، فاحجزها بنفسك. ويمكن لسيارة خاصة مع سائق أن تنقلك من مدينة انطلاقك إلى عنوانك في العلا وتنتظرك للعودة، ويؤكد عرض السعر لا هذا الدليل السيارة والخطة. وراجع أيضًا [التنقل الخاص في العلا](services/tourism-transport/alula).",
+            "المسافات محسوبة إلى بلدة العلا. أما المنتجعات وجبل الفيل وموقع الحِجر فتتفرق على طرق صحراوية، فاذكر اسم فندقك أو منتجعك بدقة عند طلب السيارة. ويُزار الحِجر وبعض المواقع الأخرى عبر الجهة المشغلة الرسمية بتذاكر أو جولات مرافقة، فاحجزها بنفسك. وقد تختلف الأوقات في صفحات أخرى بدقائق قليلة لأن كل صفحة تذكر نقطة انطلاقها ووصولها، وأرقام هذا الدليل مطابقة لصفحات المسارات. ويمكن لسيارة خاصة مع سائق أن تنقلك من مدينة انطلاقك إلى عنوانك في العلا وتنتظرك للعودة، ويؤكد عرض السعر لا هذا الدليل السيارة والخطة. وراجع أيضًا [التنقل الخاص في العلا](services/tourism-transport/alula).",
           ],
         },
       ],
@@ -137,7 +138,8 @@ export const alulaDistanceHubPost: BlogPost = {
         ],
       },
       faqs: [
-        { q: "كم تبعد العلا عن حائل؟", a: "نحو 428 كم بالطريق عبر طريق 70، وقرابة 5 ساعات و11 دقيقة قيادة قبل التوقفات. وهي اليوم الثاني المعتاد من رحلة الرياض إلى العلا." },
+        { q: "كم تبعد العلا عن المدينة المنورة؟", a: "نحو 338 كم وقرابة 3 ساعات و40 دقيقة قبل التوقفات. والطريق ومحطات الراحة وأفضل وقت للانطلاق في دليل الطريق من المدينة إلى العلا." },
+        { q: "كم تبعد العلا عن حائل (حايل)؟", a: "نحو 428 كم بالطريق عبر طريق 70، وقرابة 5 ساعات و11 دقيقة قيادة قبل التوقفات. وهي اليوم الثاني المعتاد من رحلة الرياض إلى العلا." },
         { q: "كم تبعد العلا عن ينبع؟", a: "نحو 359 كم عبر طريق 328، وقرابة 4 ساعات و39 دقيقة قبل التوقفات، من ساحل البحر الأحمر إلى الصحراء." },
         { q: "كم تبعد العلا عن الرياض؟", a: "نحو 1041 كم، وقرابة 11 ساعة و14 دقيقة قيادة قبل التوقفات. ويقسّمها أكثر الناس بليلة في حائل." },
         { q: "كم ساعة من جدة إلى العلا بالسيارة؟", a: "نحو 665 كم وقرابة 7 ساعات و30 دقيقة قبل التوقفات. ويقطعها كثير من المسافرين بتوقف في المدينة المنورة." },

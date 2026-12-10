@@ -16,6 +16,7 @@ export const madinahAlulaPost: BlogPost = {
   slug: "madinah-to-alula-by-road-guide",
   published: D,
   updated: D,
+  related: ["how-far-is-alula-from-saudi-cities"],
   links: [
     `${I}/madinah-to-alula`,
     `${I}/alula-to-madinah`,
