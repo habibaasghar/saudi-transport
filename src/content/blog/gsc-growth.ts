@@ -16,7 +16,7 @@ export const guidePatches: Record<string, Record<Locale, Patch>> = {
   "madinah-to-alula-by-road-guide": {
     en: {
       title: "Madinah to AlUla Distance: 338 km, 3 h 40 min",
-      description: "AlUla is about 338 km from Madinah by road, around 3 h 40 min on Route 328. See both routes, the best time to leave, rest stops, and car, bus or train options.",
+      description: "AlUla is 338 km from Madinah, about 3 h 40 min. Compare both roads, rest stops and when to leave, or book a private car with driver door to door. Quote on WhatsApp.",
       h1: "How far is AlUla from Madinah? Distance, time and the road",
       summary: "About 338 km and 3 hours 40 minutes by car. Both roads, when to leave and how to get there.",
       answer: "AlUla is about 338 km from Madinah by road, around 3 hours 40 minutes of driving without stops via Route 328 (Google Maps, checked November 2026). The longer road via Route 15 and Route 375 is about 390 km and 4 hours 14 minutes. Leave in the morning, plan a rest stop, and give the exact name of your AlUla hotel or resort, because AlUla is spread out.",
@@ -28,7 +28,7 @@ export const guidePatches: Record<string, Record<Locale, Patch>> = {
     },
     ar: {
       title: "كم تبعد العلا عن المدينة؟ 338 كم وقرابة 4 ساعات",
-      description: "تبعد العلا عن المدينة المنورة نحو 338 كم، أي قرابة 3 ساعات و40 دقيقة بالسيارة عبر طريق 328. تعرّف على الطريقين وأفضل وقت للانطلاق والتوقفات وخيارات النقل.",
+      description: "تبعد العلا 338 كم عن المدينة المنورة، قرابة 3 ساعات و40 دقيقة. قارن الطريقين والتوقفات وأفضل وقت للانطلاق، أو احجز سيارة خاصة مع سائق من الباب إلى الباب. عرض السعر على واتساب.",
       h1: "كم تبعد العلا عن المدينة المنورة؟ المسافة والوقت والطريق",
       summary: "نحو 338 كم و3 ساعات و40 دقيقة بالسيارة. الطريقان وأفضل وقت للانطلاق وطرق الوصول.",
       answer: "تبعد العلا عن المدينة المنورة نحو 338 كم، أي قرابة 3 ساعات و40 دقيقة بالسيارة بلا توقف عبر طريق 328 (خرائط جوجل، نوفمبر 2026). أما الطريق الأطول عبر طريق 15 وطريق 375 فنحو 390 كم و4 ساعات و14 دقيقة. انطلق صباحًا، وخطط لتوقف للراحة، واذكر اسم فندقك أو منتجعك في العلا بدقة لأن العلا متباعدة الأطراف.",
