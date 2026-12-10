@@ -7,6 +7,7 @@ import { makkahMadinahPost } from "./makkah-madinah-options";
 import { howToBookPost } from "./how-to-book";
 import { jeddahMadinahPost } from "./jeddah-madinah-options";
 import { madinahAlulaPost } from "./madinah-alula-road";
+import { alulaDistanceHubPost } from "./alula-distance-hub";
 import { chauffeurVsTaxiPost } from "./chauffeur-vs-taxi";
 import { applyGuideEnrichments } from "../enrich-batch4";
 import { heavyGuides } from "./heavy-guides";
@@ -29,6 +30,7 @@ export const blogPosts: BlogPost[] = [
   howToBookPost,
   jeddahMadinahPost,
   madinahAlulaPost,
+  alulaDistanceHubPost,
   chauffeurVsTaxiPost,
   {
     slug: "cross-border-private-transfer-checklist",

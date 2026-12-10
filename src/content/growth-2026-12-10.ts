@@ -790,6 +790,12 @@ const links: { path: string; section: number; to: string; text: L<string> }[] = 
   { path: `${C}/najran`, section: 0, to: RIYADH_NAJRAN, text: { en: "Coming from the capital? See [Riyadh to Najran](services/intercity-transfers/riyadh-to-najran), about 950 km by private car.", ar: "قادم من العاصمة؟ راجع [من الرياض إلى نجران](services/intercity-transfers/riyadh-to-najran)، نحو 950 كم بسيارة خاصة." } },
   { path: `${I}/riyadh-to-abha`, section: 0, to: RIYADH_NAJRAN, text: { en: "Going further south? [Riyadh to Najran](services/intercity-transfers/riyadh-to-najran) is about 950 km.", ar: "ستكمل جنوبًا؟ [من الرياض إلى نجران](services/intercity-transfers/riyadh-to-najran) نحو 950 كم." } },
   { path: `${I}/abha-to-riyadh`, section: 0, to: RIYADH_NAJRAN, text: { en: "Visiting Najran too? See [Riyadh to Najran](services/intercity-transfers/riyadh-to-najran).", ar: "ستزور نجران أيضًا؟ راجع [من الرياض إلى نجران](services/intercity-transfers/riyadh-to-najran)." } },
+  { path: `${I}/hail-to-alula`, section: 1, to: "blog/how-far-is-alula-from-saudi-cities", text: { en: "Comparing cities? The [AlUla distance guide](blog/how-far-is-alula-from-saudi-cities) lists the road distance from Hail, Yanbu, Tabuk, Madinah, Jeddah and Riyadh.", ar: "تقارن بين المدن؟ يعرض [دليل مسافات العلا](blog/how-far-is-alula-from-saudi-cities) مسافة الطريق من حائل وينبع وتبوك والمدينة وجدة والرياض." } },
+  { path: `${I}/yanbu-to-alula`, section: 1, to: "blog/how-far-is-alula-from-saudi-cities", text: { en: "For the other cities, see the [AlUla distance guide](blog/how-far-is-alula-from-saudi-cities).", ar: "وللمدن الأخرى راجع [دليل مسافات العلا](blog/how-far-is-alula-from-saudi-cities)." } },
+  { path: `${I}/tabuk-to-alula`, section: 1, to: "blog/how-far-is-alula-from-saudi-cities", text: { en: "Tabuk is the closest city by road; the [AlUla distance guide](blog/how-far-is-alula-from-saudi-cities) compares all six.", ar: "تبوك هي الأقرب بالطريق؛ ويقارن [دليل مسافات العلا](blog/how-far-is-alula-from-saudi-cities) بين المدن الست كلها." } },
+  { path: `${I}/jeddah-to-alula`, section: 1, to: "blog/how-far-is-alula-from-saudi-cities", text: { en: "See also the [AlUla distance guide](blog/how-far-is-alula-from-saudi-cities) for the other starting cities.", ar: "وراجع أيضًا [دليل مسافات العلا](blog/how-far-is-alula-from-saudi-cities) لمدن الانطلاق الأخرى." } },
+  { path: `${I}/riyadh-to-alula`, section: 1, to: "blog/how-far-is-alula-from-saudi-cities", text: { en: "Other starting cities are compared in the [AlUla distance guide](blog/how-far-is-alula-from-saudi-cities).", ar: "وتُقارن مدن الانطلاق الأخرى في [دليل مسافات العلا](blog/how-far-is-alula-from-saudi-cities)." } },
+  { path: `${T}/alula`, section: 1, to: "blog/how-far-is-alula-from-saudi-cities", text: { en: "Wondering how far AlUla is from your city? See the [AlUla distance guide](blog/how-far-is-alula-from-saudi-cities).", ar: "تتساءل كم تبعد العلا عن مدينتك؟ راجع [دليل مسافات العلا](blog/how-far-is-alula-from-saudi-cities)." } },
 ];
 
 export function applyGrowth20261210(pages: ServicePage[]) {
@@ -801,6 +807,6 @@ export function applyGrowth20261210(pages: ServicePage[]) {
       if (!s) throw new Error(`growth-2026-12-10: no section ${a.section} on ${a.path}/${l}`);
       s.p = [...s.p.slice(0, -1), `${s.p[s.p.length - 1]} ${a.text[l]}`];
     }
-    if (!p.related.includes(a.to)) p.related.push(a.to);
+    if (!a.to.startsWith("blog/") && !p.related.includes(a.to)) p.related.push(a.to);
   }
 }

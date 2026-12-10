@@ -1,85 +1,101 @@
 # RideSaudi SEO growth roadmap
 
-Living document. Update after every verified task. Last updated: 2026-12-10.
+Living document. Update after every verified task. Last updated: 2026-12-10 (second pass, local only, not deployed).
 Evidence rule: only numbers read from Search Console, GA4, the repo or a live URL are stated as facts. Everything else is marked "hypothesis".
+Detail files: `docs/GA4-TRACKING-SETUP.md` (events and exact GA4 steps), `docs/REDIRECT-CHAIN.md` (homepage redirects).
 
 ## 1. Baseline (read 2026-12-09/10)
 
 ### Website
-- Next.js app, English and Arabic, 512 URLs in the sitemap index (pages, routes, guides, fleet, cross-border, Jordan, heavy transport).
-- Local indexability audit (`scripts/indexability-audit.mjs`, production build): status, robots, X-Robots-Tag, canonical, hreflang, Link header, few inlinks, sitemap href mismatches all 0 across 512 URLs.
-- robots.txt allows all, blocks /api/ and /admin/, lists the sitemap index. llms.txt route exists.
-- All 15 priority routes from the master brief existed before this work, EN + AR. Five more were added on 2026-12-10 (section 6).
+- Next.js app, English and Arabic, 514 URLs in the local build (512 live + the new guide EN/AR).
+- Indexability audit (`scripts/indexability-audit.mjs`, production build): status, robots, X-Robots-Tag, canonical, hreflang, Link header, few inlinks, sitemap href mismatches all 0 across 514 URLs.
+- All 15 priority routes from the master brief existed before this work, EN + AR.
 
-### Search Console (domain property sc-domain:ridesaudi.com, last 3 months, read 2026-12-09)
-- 49 clicks, 3.46K impressions, CTR 1.4%, average position 19, 604 queries, 328 pages with impressions.
-- Demand seen is informational "distance / how many hours" queries, mostly Arabic AlUla ones.
-- Top pages by impressions: AR Madinah-AlUla guide 816 (position 11.0, 1 click), EN guide 461 (9.2, 3 clicks), AR hail-to-alula 137 (7.7), AR jeddah-to-alula 104 (11.4), EN riyadh-to-jeddah guide 81 (8.4, 0 clicks).
-- Homepage impressions are split over four URL variants (http/https, apex/www, /en/). Apex homepage: 14 clicks / 47 impressions.
-- Indexing (Pages report, 4 Dec): 431 indexed, 260 not (61 redirects, 174 discovered not crawled, 25 crawled not indexed). Request Indexing failed on 9 Dec with "try again in a few hours".
+### Search Console (domain property, last 3 months, re-read 2026-12-10)
+- 2,055 impressions across 671 queries (first read 9 Dec: 3.46K impressions and 49 clicks in the default chart; the table total differs because the query table drops anonymised queries).
+- Queries ranking at positions 4-20 with 3+ impressions: 70 queries, 763 impressions. Nearly all are the "how far is AlUla from X" family: Madinah (about 600), Hail (about 80), Yanbu, Jeddah, Riyadh, Tabuk. Clicks from this group: about 2.
+- Homepage impressions are split over four URL variants. Bare-domain homepage: 14 clicks / 47 impressions.
+- Indexing (Pages report, 4 Dec): 431 indexed, 260 not (61 redirects, 174 discovered not crawled, 25 crawled not indexed).
 
 ### GA4 (property 565896007, last 7 days, read 2026-12-09)
-- 70 active users, 25 organic sessions, 47 direct, 2 social.
-- **Key events: 0.** The code sends generate_lead, whatsapp_click, phone_click, email_click, form_submit, quote_request, vehicle_selection through GTM-NB9KHHW4.
+- 70 active users, 25 organic sessions, 47 direct.
+- **Key events: 0.** But GA4 Admin, Events, Recent events (28 days) shows the site's events arriving: generate_lead, whatsapp_click, quote_request, form_submit, inquiry_complete, vehicle_selection, route_page_view and more (24 in total). The pipeline works; only the "key event" flag is missing.
 - Search Console is not linked to GA4.
-- Not read: events list, landing-page conversion rates (Admin and report pages would not render in the browser pane).
 
 ### Lead outcome
-- No confirmed organic leads are recorded in GA4. The owner reported 0 leads in the days before 3 Dec. CRM data was not available this session.
+- No confirmed organic leads are recorded. CRM data was not available this session.
 
 ## 2. Main problems (ranked)
 
 | Priority | Problem | Evidence | Status |
 |---|---|---|---|
-| P0 | Conversions are not measured: 0 key events | GA4 home card, 7 days | BLOCKED: needs GA4 Admin (see section 7) |
-| P0 | Homepage redirect chain: http apex, https apex, www, /en/ = 3 hops, about 5 s | curl 2026-12-10 | BLOCKED: first two hops are Vercel domain settings |
-| P1 | Indexing: 174 URLs discovered but not crawled | GSC Pages, 4 Dec | Pending: needs fresh GSC session |
-| P1 | Impressions without clicks on distance queries | GSC queries/pages above | Partly done: meta description hook added |
-| P2 | GSC not linked to GA4 | GA4 recommendation card | BLOCKED: owner action |
-| P2 | No prices on route pages (largest gap in competitor review) | memory: competitor FAQ pass | BLOCKED: owner must supply prices |
-| P3 | 0 backlinks (GSC, 26 Nov) | GSC links | Outreach drafts exist in docs/leads |
+| P0 | Conversions not flagged: 0 key events | GA4 Home; Key events tab holds only 3 default placeholders | WAITING for owner approval, instructions ready in docs/GA4-TRACKING-SETUP.md |
+| P1 | Indexing: 174 discovered not crawled | GSC Pages, 4 Dec | Pending: needs fresh GSC session |
+| P1 | Impressions without clicks on AlUla distance queries | 763 impressions at positions 4-20, about 2 clicks | Partly done (see 3 and 6) |
+| P2 | Homepage redirect chain: 3 hops | curl, docs/REDIRECT-CHAIN.md | Re-rated P2: no ranking or indexing harm found. Config is already the recommended one. |
+| P2 | GSC not linked to GA4 | GA4 recommendation | Owner action |
+| P2 | No prices on route pages; 87 priced slots all empty | src/content/prices.ts | BLOCKED: owner prices |
+| P3 | 0 backlinks (GSC, 26 Nov) | GSC links | Outreach drafts in docs/leads |
 
 ## 3. Keyword opportunities (evidence-based)
 
+CTR reality check: at positions 8-11 a normal CTR is roughly 1-3%, so 0 clicks from 150-816 impressions is within the expected range, not proof of a bad title. The lever is moving up to the top 3, not rewording. Do not expect title edits alone to produce clicks.
+
 | Query family | GSC evidence | Target URL | Action |
 |---|---|---|---|
-| "how far is AlUla from Madinah" (EN+AR) | 816 + 461 impressions, positions 8-11 | /blog/madinah-to-alula-by-road-guide/ | Done: title answers, description now adds the booking hook. Watch CTR. |
-| Jeddah/Riyadh/Hail to AlUla "how many hours" (AR) | 104-137 impressions each, positions 7-11 | the AR route pages | Titles already carry hours. Re-check CTR in 4 weeks. |
-| Riyadh-Jeddah "by car" | 81 + 58 impressions | riyadh-to-jeddah guides | Pending: check snippet wording |
-| "airport transfers saudi arabia" | position 53, 36 impressions | homepage | Needs authority, not on-page work |
-
-Hypothesis only (no impressions yet): the five new routes below. No search volume data was available (no Ahrefs or Keyword Planner access).
+| "how far is AlUla from Madinah" EN+AR | about 600 impressions, positions 8-11 | /blog/madinah-to-alula-by-road-guide/ | Done: answer-first title, booking hook in description (live). Watch rank. |
+| "how far is AlUla from Hail / Yanbu / Tabuk / Jeddah / Riyadh" EN+AR | about 30 variants, 150+ impressions, positions 5-13 | NEW /blog/how-far-is-alula-from-saudi-cities/ | Done locally (section 6). Route pages stay the booking pages. |
+| Riyadh-Jeddah "by car / by road" | 80+ impressions, positions 8-12 | riyadh-to-jeddah guide and route | Pending: check snippet wording after one more week of data |
+| "dammam to madinah distance by road", "dammam to kuwait time on car" | 8 and 6 impressions, positions 9.8 / 9.7 | existing route pages | Monitor |
+| "airport transfers saudi arabia" | position 53 | homepage | Needs authority, not on-page work |
 
 ## 4. New page opportunities
 
-Done 2026-12-10: Jeddah-Tabuk, Taif-Abha, Abha-Jazan, Madinah-Hail, Riyadh-Najran (EN+AR).
-Candidates, only after the five show impressions: Jeddah-Hail, Makkah-Abha, Riyadh-Al Baha, Taif-Al Baha. Do not add reverse-direction pages without query evidence (cannibalization risk).
+Done 2026-12-10: Jeddah-Tabuk, Taif-Abha, Abha-Jazan, Madinah-Hail, Riyadh-Najran (EN+AR, live) and the AlUla distance guide (EN+AR, local).
+Candidates only after impressions appear: Jeddah-Hail, Makkah-Abha, Riyadh-Al Baha, Taif-Al Baha. No reverse-direction pages without query evidence (cannibalization risk).
 
 ## 5. Verification log
 
 | Date | Task | Result |
 |---|---|---|
-| 2026-12-10 | Five premium routes, 13 inbound links | tsc clean for these files, seo-growth + blog tests pass, production build OK, audit 512 URLs all 0, live 10/10 URLs 200 with canonical, 20 sitemap entries |
-| 2026-12-10 | Madinah-AlUla guide descriptions | tests pass, live commit 41f7230 |
-| 2026-12-10 | IndexNow | 12 URLs accepted, HTTP 200 |
+| 2026-12-10 | Five premium routes + 13 inbound links | production build OK, audit 512 URLs all 0, live 10/10 URLs 200, 20 sitemap entries (commit 775dd93, live) |
+| 2026-12-10 | Madinah-AlUla guide descriptions | tests pass, live (commit 41f7230) |
+| 2026-12-10 | IndexNow | 12 URLs accepted, HTTP 200. Accepted is not indexed, and Google does not use IndexNow. |
+| 2026-12-10 | Audit of the 12 URLs (live) | all 12: 200, self-canonical, robots index/follow, in sitemap, 1 H1, 6 hreflang tags, JSON-LD present, 1,790-2,130 words, 6+ inbound links (guides 11). Titles 51-60 chars with brand, descriptions 142-175. |
+| 2026-12-10 | GA4 event audit | docs/GA4-TRACKING-SETUP.md |
+| 2026-12-10 | Redirect chain | docs/REDIRECT-CHAIN.md: all variants end at https://www.ridesaudi.com/en/ with 200 |
+| 2026-12-10 | AlUla distance guide + price rows | tsc clean, blog and seo tests pass, build OK, audit 514 URLs all 0, EN/AR 200 with self-canonical, linked from hub and 6 pages (local, not pushed) |
 
-Known test failures in a clean checkout: enquiry/CRM/PDF tests need Supabase env and `@react-pdf/renderer`; unrelated to content changes.
+Known test failures in a clean checkout: enquiry/CRM/PDF tests need Supabase env; unrelated to content changes.
 
 ## 6. Completed tasks
 
-1. Premium long-route pass (commit 775dd93, live). Source for distances: OpenStreetMap routing (OSRM), city centre to city centre, 2026-12-10. Replace with Google Maps figures if the owner prefers.
-2. Meta description booking hook on the Madinah-AlUla guide (commit 41f7230, live).
-3. IndexNow for the 12 changed URLs.
+1. Five premium long routes (live, 775dd93). Distances from OpenStreetMap routing, city centre to city centre, 2026-12-10.
+2. Meta description booking hook on the Madinah-AlUla guide (live, 41f7230).
+3. IndexNow for 12 URLs.
+4. GA4 event audit and exact configuration instructions (docs, local).
+5. Redirect chain investigation and recommendation (docs, local).
+6. URL-by-URL audit of the 12 submitted URLs (this file, section 5).
+7. **AlUla distance guide** (`src/content/blog/alula-distance-hub.ts`, EN+AR): one table with road distance and driving time from Tabuk, Madinah, Yanbu, Hail, Jeddah, Riyadh, Dammam; every figure copied from the matching route page; links to each route, the AlUla tourism page and the AlUla airport page; six inbound links added from the AlUla route pages. Risk: it competes with the route pages for the same distance queries; the Madinah queries stay with the existing Madinah guide. Review in 4 weeks: if the route pages lose rank, add a canonical-style differentiation or fold the table into the pages.
+8. Price table rows added (still empty) for the seven route pages that were missing from `PRICE_FROM`, so prices will show on them once the owner supplies numbers. Nothing is published while all values are null.
 
-## 7. Blocked tasks and exact owner actions
+## 7. Pricing: exact pages needing price content
 
-1. GA4 key events: Admin, Events, switch on "Mark as key event" for generate_lead, whatsapp_click, phone_click, form_submit, quote_request.
-2. Link Search Console in GA4: Admin, Product links, Search Console links.
-3. Redirect chain: in the Vercel project, Domains, make `www.ridesaudi.com` the primary domain and set the apex to redirect to it directly. The remaining hop (www to /en/) is the app's locale redirect; changing it to a rewrite is a structural change and needs a separate decision and rollback plan.
-4. Route prices: owner to supply per route and vehicle (src/content/prices.ts stays owner-only).
+- `src/content/prices.ts` has 94 route/airport/cross-border keys, all `null`. Production shows nothing until values exist. **Owner must supply the lowest one-way SAR price per vehicle (sedan, GMC, Staria) per page.**
+- Not in the table (no price slot): Jordan pages (priced via the separate Jordan pricing file; see docs/jordan-pricing-implementation.md), the Amman, Petra, Wadi Rum and Aqaba pages, `private-intercity-chauffeur`, `neom-to-aqaba`, `tabuk-to-amman`, `tabuk-to-aqaba`, `umluj-to-aqaba`, `duba-to-aqaba`, `haql-to-aqaba`, `riyadh-to-amman`.
+- Highest value to price first (from demand): Madinah/Hail/Jeddah/Riyadh/Yanbu/Tabuk to AlUla, Jeddah-Makkah, Jeddah-Madinah, Makkah-Madinah, Riyadh-Dammam, Riyadh-Jeddah.
+- Quotation-focused alternative already on every page: "quotation is per vehicle, confirms car, driver plan and time". No indicative prices are shown anywhere and none were invented.
+
+## 8. Blocked tasks and exact owner actions
+
+1. **GA4 key events** (waiting for approval to do it, or do it yourself): see docs/GA4-TRACKING-SETUP.md section 3. Mark `generate_lead` and `whatsapp_click`. Do not mark `phone_click`: the site has no tel: links, so it can never fire.
+2. Register custom dimensions and link Search Console (same file, steps B and C).
+3. Redirect chain: no change needed; optional steps in docs/REDIRECT-CHAIN.md.
+4. Route prices from the owner (section 7).
 5. Google Search Console Request Indexing: retry later; log in docs/leads/INDEXING_QUEUE_2026-11-29.md.
+6. Deployment of the local commits: waiting for owner review.
 
-## 8. Next task (resume here)
+## 9. Next task (resume here)
 
-Task: GA4 conversion events. After the owner marks key events, wait 7 days and read landing-page conversion rates; then decide which route pages need CTA changes. Do not redesign pages before conversion data exists.
-Backup task if tracking stays blocked: verify the GTM container actually forwards the dataLayer events (needs GTM access).
+After the GA4 key events are on and 7 days of data exist: read `generate_lead` by `page_group` and `service`, and decide which route pages need CTA changes. Do not redesign pages before conversion data exists.
+Next content candidate once Search Console shows impressions on the new routes: strengthen whichever of the five new route pages gets impressions first.
