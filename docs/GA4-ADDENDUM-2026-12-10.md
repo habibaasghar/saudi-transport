@@ -28,4 +28,10 @@ Local change (not deployed): `pageGroup()` in `src/lib/analytics.ts` also return
 2. Admin, Custom definitions: create an event-scoped custom dimension `page_group` (event parameter `page_group`). `service`, `location`, `language` are optional. Dimensions fill only from the day they are registered.
 3. Check Realtime (filter by event name) and DebugView.
 
-Status: **not applied.** The Browser pane was signed out of Google Analytics and needs the owner to sign in.
+## Status: applied 2026-12-10 (owner signed in; only these changes were made)
+- Key events: `generate_lead` and `whatsapp_click` marked. Key events list now: close_convert_lead, generate_lead, purchase, qualify_lead, whatsapp_click (the other three are Google placeholders with no data). `quote_request` and `form_submit` were not marked.
+- Custom dimension: "Page group", scope Event, parameter `page_group`, created 10 Dec 2026. It fills from this date only; the values `tourism`, `event_group`, `chauffeur`, `heavy`, `partner` appear only after the local pageGroup change is deployed.
+- Realtime: 8 `whatsapp_click` events arrived for the 8 test clicks (one each, no duplicates). They were sent before the key event was marked, so Realtime showed no key events yet.
+- DebugView: not used. It needs a debug-flagged device, and the site sends no `debug_mode`. Realtime event counts gave the same duplicate check.
+- No other GA4 setting was changed (no Search Console link, no other dimensions).
+- To read it: Reports, Engagement, Events, add the secondary dimension "Page group", or Explore with Page group as rows and Key events as values. Allow 24 to 48 hours for the dimension to appear in standard reports.
