@@ -4,6 +4,7 @@ import { money } from "@/lib/quotation";
 import { renderQuotationPdf, quotationFilename } from "../pdf/quotation";
 import type { QuotationBundle } from "../services/crm";
 import { emailConfig, sendEmail, type SendOutcome } from "./send";
+import { copyRecipients } from "./crm-emails";
 import { quotationEmail } from "./templates";
 
 /**
@@ -23,7 +24,7 @@ export async function sendQuotationEmail(b: QuotationBundle, opts: { attemptKey:
     locale: b.inquiry.locale, whatsapp: CONTACT.whatsappDisplay,
   });
   return sendEmail({
-    template: "quotation", to, subject: m.subject, html: m.html, text: m.text,
+    template: "quotation", to, bcc: await copyRecipients(to), subject: m.subject, html: m.html, text: m.text,
     relatedType: "quotation", relatedId: b.quote.id, idempotencyKey: `quotation:${b.quote.id}:${opts.attemptKey}`,
     attachments: [{ filename: quotationFilename(b.quote.reference), content: pdf, contentType: "application/pdf" }],
   }, cfg);

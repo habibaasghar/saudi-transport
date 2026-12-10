@@ -33,6 +33,8 @@ export type Outgoing = {
   html: string;
   text: string;
   replyTo?: string;
+  /** Blind copies (staff copy of what the customer received). */
+  bcc?: string[];
   relatedType?: string;
   relatedId?: string;
   /** Same key twice => the second call is refused (no double send). */
@@ -79,6 +81,7 @@ async function viaResend(m: Outgoing, cfg: EmailConfig): Promise<string | undefi
     },
     body: JSON.stringify({
       from: cfg.from, to: [m.to], subject: m.subject, html: m.html, text: m.text,
+      ...(m.bcc?.length ? { bcc: m.bcc } : {}),
       ...((m.replyTo ?? cfg.replyTo) ? { reply_to: m.replyTo ?? cfg.replyTo } : {}),
       ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })) } : {}),
     }),
@@ -112,7 +115,7 @@ export async function sendEmail(m: Outgoing, cfg = emailConfig()): Promise<SendO
       providerMessageId = await viaResend({ ...m, subject }, cfg);
     } else {
       const info = await smtpTransport().sendMail({
-        from: cfg.from, to: m.to, subject, html: m.html, text: m.text,
+        from: cfg.from, to: m.to, bcc: m.bcc?.length ? m.bcc : undefined, subject, html: m.html, text: m.text,
         replyTo: m.replyTo ?? cfg.replyTo,
         attachments: m.attachments?.map((a) => ({ filename: a.filename, content: a.content, contentType: a.contentType })),
       });

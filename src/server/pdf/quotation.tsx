@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Document, Font, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { CONTACT } from "@/config/contact";
-import { money, QUOTE_TERMS } from "@/lib/quotation";
+import { money, paymentLabel, quoteTerms } from "@/lib/quotation";
 import type { QuotationBundle } from "../services/crm";
 
 /**
@@ -14,11 +14,11 @@ import type { QuotationBundle } from "../services/crm";
 const FONT_DIR = join(process.cwd(), "src", "server", "pdf", "fonts");
 let registered = false;
 let logo: Buffer | null | undefined;
-const logoData = () => {
+export const logoData = () => {
   if (logo === undefined) { try { logo = readFileSync(join(process.cwd(), "public", "logo.png")); } catch { logo = null; } }
   return logo;
 };
-function registerFonts() {
+export function registerFonts() {
   if (registered) return;
   Font.register({ family: "Noto", fonts: [
     { src: join(FONT_DIR, "noto-sans-latin-400-normal.woff"), fontWeight: 400 },
@@ -33,12 +33,12 @@ function registerFonts() {
   registered = true;
 }
 
-const NAVY = "#0B1F3A";
-const SKY = "#38BDF8";
-const MUTED = "#5b6678";
-const LINE = "#dde3ec";
+export const NAVY = "#0B1F3A";
+export const SKY = "#38BDF8";
+export const MUTED = "#5b6678";
+export const LINE = "#dde3ec";
 
-const s = StyleSheet.create({
+export const s = StyleSheet.create({
   page: { fontFamily: ["Noto", "NotoArabic"] as unknown as string, fontSize: 9.5, color: NAVY, paddingBottom: 50 },
   head: { backgroundColor: NAVY, paddingVertical: 16, paddingHorizontal: 36, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   logo: { width: 110, height: 48, objectFit: "contain", backgroundColor: "#ffffff", borderRadius: 4, padding: 4 },
@@ -63,25 +63,34 @@ const s = StyleSheet.create({
   foot: { position: "absolute", bottom: 22, left: 36, right: 36, borderTopWidth: 1, borderTopColor: LINE, paddingTop: 8, flexDirection: "row", justifyContent: "space-between", color: MUTED, fontSize: 8 },
 });
 
-const lines = (t?: string | null) => (t ?? "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-const fmtDate = (ymd?: string | null) => {
+export const lines = (t?: string | null) => (t ?? "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+export const fmtDate = (ymd?: string | null) => {
   if (!ymd) return "";
   const d = new Date(`${ymd}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? ymd : d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long", year: "numeric" });
 };
 
-function Row({ k, v }: { k: string; v?: string | number | null }) {
+export function Row({ k, v }: { k: string; v?: string | number | null }) {
   if (v === undefined || v === null || v === "") return null;
   return <View style={s.row} wrap={false}><Text style={s.k}>{k}</Text><Text style={s.v}>{String(v)}</Text></View>;
 }
-function List({ items }: { items: string[] }) {
+export function List({ items }: { items: string[] }) {
   return <View style={s.list}>{items.map((x, i) => <View key={i} style={s.li}><Text style={s.dot}>•</Text><Text style={s.liText}>{x}</Text></View>)}</View>;
+}
+
+/** "2 bags" when only one kind was given, "1 large, 2 small" when both. */
+export function bagText(large?: number | null, small?: number | null) {
+  const l = large ?? 0, sm = small ?? 0;
+  if (l && sm) return `${l} large, ${sm} small`;
+  if (l) return `${l} bag${l === 1 ? "" : "s"}`;
+  if (sm) return `${sm} small bag${sm === 1 ? "" : "s"}`;
+  return "";
 }
 
 export function QuotationDoc({ b, issued }: { b: QuotationBundle; issued: Date }) {
   const { quote: q, inquiry: i, customer: c } = b;
   const pax = [i.adults ? `${i.adults} adult${i.adults === 1 ? "" : "s"}` : "", i.children ? `${i.children} ${i.children === 1 ? "child" : "children"}` : "", i.infants ? `${i.infants} infant${i.infants === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ");
-  const bags = [i.largeBags ? `${i.largeBags} large` : "", i.smallBags ? `${i.smallBags} small` : ""].filter(Boolean).join(", ");
+  const bags = bagText(i.largeBags, i.smallBags);
   return (
     <Document title={`RideSaudi quotation ${q.reference}`} author="RideSaudi" subject={`Quotation for inquiry ${i.reference}`}>
       <Page size="A4" style={s.page}>
@@ -121,6 +130,7 @@ export function QuotationDoc({ b, issued }: { b: QuotationBundle; issued: Date }
           <Row k="Passengers" v={pax} />
           <Row k="Luggage" v={bags} />
           <Row k="Vehicle" v={q.vehicle} />
+          <Row k="Payment" v={paymentLabel(q.paymentMethod)} />
 
           <View style={s.price} wrap={false}>
             <View>
@@ -135,10 +145,7 @@ export function QuotationDoc({ b, issued }: { b: QuotationBundle; issued: Date }
           {lines(q.notes).length ? <><Text style={s.h}>Notes</Text>{lines(q.notes).map((x, k) => <Text key={k} style={{ marginBottom: 3 }}>{x}</Text>)}</> : null}
 
           <Text style={s.h}>Terms</Text>
-          <List items={[`Valid until ${fmtDate(q.validUntil)}.`, ...QUOTE_TERMS]} />
-
-          <Text style={s.h}>Confirm your booking</Text>
-          <Text>Reply to the email this quotation came with, or message us on WhatsApp {CONTACT.whatsappDisplay} (WhatsApp only) quoting {q.reference}.</Text>
+          <List items={[`Valid until ${fmtDate(q.validUntil)}.`, ...quoteTerms(q.paymentMethod)]} />
         </View>
         <View style={s.foot} fixed>
           <Text>RideSaudi · {CONTACT.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} · {CONTACT.email} · WhatsApp {CONTACT.whatsappDisplay}</Text>

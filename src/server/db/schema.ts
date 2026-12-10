@@ -13,7 +13,7 @@ export const contactMethod = pgEnum("contact_method", ["whatsapp", "phone", "ema
 export const inquirySource = pgEnum("inquiry_source", ["website", "whatsapp_ai", "manual", "email", "phone"]);
 export const inquiryStatus = pgEnum("inquiry_status", [
   "new", "contacted", "waiting_for_details", "checking_availability", "preparing_quotation",
-  "quotation_sent", "follow_up_required", "accepted", "booked", "lost", "cancelled",
+  "quotation_sent", "follow_up_required", "accepted", "booked", "lost", "cancelled", "completed",
 ]);
 export const tripType = pgEnum("trip_type", ["one_way", "round_trip", "multi_stop"]);
 export const messageChannel = pgEnum("message_channel", ["web", "whatsapp", "email", "note"]);
@@ -80,6 +80,13 @@ export const inquiries = pgTable("inquiries", {
   hotelAddress: text("hotel_address"),
   specialRequirements: text("special_requirements"),
   customerNotes: text("customer_notes"),
+  /** CRM Pro (2026-12-09): follow-up reminder, assigned driver / vehicle (for the driver message), completion time. */
+  followUpAt: text("follow_up_at"),             // YYYY-MM-DD (Saudi date)
+  driverName: text("driver_name"),
+  driverPhone: text("driver_phone"),
+  vehicleModel: text("vehicle_model"),
+  vehiclePlate: text("vehicle_plate"),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
   sourcePage: text("source_page"),
   idempotencyKey: text("idempotency_key"),
   dedupeHash: text("dedupe_hash"),
@@ -190,6 +197,8 @@ export const quotations = pgTable("quotations", {
   exclusions: text("exclusions"),
   notes: text("notes"),
   validUntil: text("valid_until").notNull(),   // YYYY-MM-DD (Saudi date)
+  /** cash | link | stc_pay | bank | crypto: shown in the PDF terms. */
+  paymentMethod: text("payment_method").notNull().default("cash"),
   createdBy: uuid("created_by").references(() => adminUsers.id, { onDelete: "set null" }),
   sentAt: timestamp("sent_at", { withTimezone: true }),
   sentTo: text("sent_to"),
@@ -199,6 +208,32 @@ export const quotations = pgTable("quotations", {
   uniqueIndex("quotations_reference_uq").on(t.reference),
   index("quotations_inquiry_idx").on(t.inquiryId, t.createdAt),
   check("quotations_amount_chk", sql`${t.amount} > 0`),
+]).enableRLS();
+
+/**
+ * Receipts (CRM Pro, 2026-12-09): one row per payment received for a booking, RC-YYMM-NNNN from `counters`.
+ * Created when staff mark a trip completed (or record a payment); the PAID receipt PDF + thank-you email follow.
+ */
+export const receipts = pgTable("receipts", {
+  id: id(),
+  reference: text("reference").notNull(),
+  inquiryId: uuid("inquiry_id").notNull().references(() => inquiries.id, { onDelete: "restrict" }),
+  quotationId: uuid("quotation_id").references(() => quotations.id, { onDelete: "set null" }),
+  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+  currency: text("currency").notNull().default("SAR"),
+  method: text("method").notNull().default("cash"),
+  paidAt: timestamp("paid_at", { withTimezone: true }).notNull().defaultNow(),
+  note: text("note"),
+  voidedAt: timestamp("voided_at", { withTimezone: true }),
+  createdBy: uuid("created_by").references(() => adminUsers.id, { onDelete: "set null" }),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  sentTo: text("sent_to"),
+  createdAt: createdAt(),
+}, (t) => [
+  uniqueIndex("receipts_reference_uq").on(t.reference),
+  index("receipts_inquiry_idx").on(t.inquiryId, t.createdAt),
+  index("receipts_paid_idx").on(t.paidAt.desc()),
+  check("receipts_amount_chk", sql`${t.amount} > 0`),
 ]).enableRLS();
 
 /** Partner network tables live in their own file (see partner-schema.ts). */
