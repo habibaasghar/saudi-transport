@@ -58,6 +58,7 @@ import { jordanPages, applyJordan } from "./jordan";
 import { crossBorderReversePages, applyCrossBorderReverse } from "./cross-border-reverse";
 import { jordanDomesticPages, applyJordanDomestic } from "./jordan-domestic";
 import { growthRoutePages, applyGrowth20261204 } from "./growth-2026-12-04";
+import { growth1210Pages, applyGrowth20261210 } from "./growth-2026-12-10";
 import { moreVehiclePages } from "./fleet-growth-2026-12-04";
 
 export const pages: ServicePage[] = [servicesHub, ...airportPages, ...umrahIntercityPages, ...eventLuxuryChauffeurPages, ...batch2Pages, ...batch3Routes, ...batch4, ...batch5, ...batch6, ...batch7, ...batch8Riyadh, ...batch9RiyadhCrossBorder, ...batch10RiyadhRoutes, ...batch11RiyadhRoutes, ...batch12GapRoutes, ...batch13EasternProvince, ...batch14OriginRoutes, ...batch15CitiesAirports, ...batch16ReverseAlulaRoutes, ...priorityRoutes, ...priorityRoutesB, ...priorityRoutesC, ...priorityRoutesD, ...batch17JeddahRoutes, ...batch18Locations, ...heavyHubAndCars, ...heavyRecovery, ...heavyTrailers, ...heavyMachines, ...heavyCities, madinahToRiyadh, jeddahToAlBaha, alBahaToJeddah];
@@ -114,6 +115,9 @@ applyJordanDomestic(pages);
 // Competitor gap pass 2026-12-04 (./growth-2026-12-04.ts, ./fleet-growth-2026-12-04.ts): 8 routes + Suburban, Tahoe, sedan.
 pages.push(...growthRoutePages, ...moreVehiclePages);
 applyGrowth20261204(pages);
+// Premium long-route pass 2026-12-10 (./growth-2026-12-10.ts): Jeddah-Tabuk, Taif-Abha, Abha-Jazan, Madinah-Hail, Riyadh-Najran.
+pages.push(...growth1210Pages);
+applyGrowth20261210(pages);
 for (const [vehicle, v] of Object.entries(vehicleRoutes))
   for (const r of v.routes) {
     const page = pages.find((p) => p.path === r.path);
