@@ -16,8 +16,7 @@ export async function getInquiry(id: string) {
     .from(schema.inquiries).innerJoin(schema.customers, eq(schema.customers.id, schema.inquiries.customerId))
     .where(and(eq(schema.inquiries.id, id), isNull(schema.inquiries.deletedAt))).limit(1);
   if (!row) return null;
-  const [activities, notes, quotes, emails, previous] = await Promise.all([
-    db().select().from(schema.inquiryActivities).where(eq(schema.inquiryActivities.inquiryId, id)).orderBy(desc(schema.inquiryActivities.createdAt)),
+  const [activities, notes, quotes, emails, previous, receipts] = await Promise.all([    db().select().from(schema.inquiryActivities).where(eq(schema.inquiryActivities.inquiryId, id)).orderBy(desc(schema.inquiryActivities.createdAt)),
     db().select({ id: schema.inquiryMessages.id, body: schema.inquiryMessages.body, createdAt: schema.inquiryMessages.createdAt, author: schema.adminUsers.name })
       .from(schema.inquiryMessages).leftJoin(schema.adminUsers, eq(schema.adminUsers.id, schema.inquiryMessages.authorId))
       .where(and(eq(schema.inquiryMessages.inquiryId, id), eq(schema.inquiryMessages.direction, "internal"))).orderBy(desc(schema.inquiryMessages.createdAt)),
@@ -27,8 +26,9 @@ export async function getInquiry(id: string) {
     db().select({ id: schema.inquiries.id, reference: schema.inquiries.reference, status: schema.inquiries.status, createdAt: schema.inquiries.createdAt })
       .from(schema.inquiries).where(and(eq(schema.inquiries.customerId, row.customer.id), isNull(schema.inquiries.deletedAt), sql`${schema.inquiries.id} <> ${id}`))
       .orderBy(desc(schema.inquiries.createdAt)).limit(10),
+    db().select().from(schema.receipts).where(eq(schema.receipts.inquiryId, id)).orderBy(desc(schema.receipts.createdAt)),
   ]);
-  return { ...row, activities, notes, quotes, emails, previous };
+  return { ...row, activities, notes, quotes, emails, previous, receipts };
 }
 export type InquiryDetail = NonNullable<Awaited<ReturnType<typeof getInquiry>>>;
 
@@ -74,7 +74,7 @@ export async function createQuotation(inquiryId: string, q: QuotationInput, acto
     if (!inq) throw new Error("not_found");
     const reference = await nextQuoteRef(tx);
     const [row] = await tx.insert(schema.quotations).values({
-      reference, inquiryId, vehicle: q.vehicle, amount: q.amount, currency: q.currency, validUntil: q.validUntil,
+      reference, inquiryId, vehicle: q.vehicle, amount: q.amount, currency: q.currency, validUntil: q.validUntil, paymentMethod: q.paymentMethod,
       inclusions: q.inclusions || null, exclusions: q.exclusions || null, notes: q.notes || null, createdBy: actor.id,
     }).returning({ id: schema.quotations.id, reference: schema.quotations.reference });
     await tx.insert(schema.inquiryActivities).values({

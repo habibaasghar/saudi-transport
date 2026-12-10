@@ -1,0 +1,101 @@
+import "server-only";
+import { CONTACT } from "@/config/contact";
+import { money, paymentReceiptLabel } from "@/lib/quotation";
+import { splitEmails } from "@/lib/crm-settings";
+import { SITE_URL } from "@/lib/site";
+import { receiptFilename, receiptPdfData, renderReceiptPdf } from "../pdf/receipt";
+import type { ReceiptBundle } from "../services/bookings";
+import { getSettings } from "../services/settings";
+import { emailConfig, sendEmail, type SendOutcome } from "./send";
+import { esc, layout, row, type Rendered } from "./templates";
+
+/** Staff copy: BCC from the CRM settings, else the ADMIN_NOTIFY_EMAIL address. Never the customer's own address twice. */
+export async function copyRecipients(to: string): Promise<string[]> {
+  const s = await getSettings();
+  const list = s.bccEmails ? splitEmails(s.bccEmails) : emailConfig().adminTo;
+  const seen = new Set([to.toLowerCase()]);
+  return list.filter((e) => { const k = e.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+const firstName = (n: string) => n.trim().split(/\s+/)[0] || n.trim();
+const button = (href: string, label: string) =>
+  `<p style="margin:18px 0"><a href="${esc(href)}" style="display:inline-block;background:#0B1F3A;color:#ffffff;padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:600">${esc(label)}</a></p>`;
+
+export function receiptEmail(d: { name: string; receiptRef: string; bookingRef: string; pickup: string; dropoff: string; amount: string; method: string; locale?: string | null }): Rendered {
+  const ar = d.locale === "ar";
+  const rowsEn: [string, string][] = [["Receipt", d.receiptRef], ["Booking", d.bookingRef], ["From", d.pickup], ["To", d.dropoff], ["Amount paid", d.amount], ["Payment", d.method]];
+  const rowsAr: [string, string][] = [["رقم الإيصال", d.receiptRef], ["رقم الحجز", d.bookingRef], ["من", d.pickup], ["إلى", d.dropoff], ["المبلغ المدفوع", d.amount], ["طريقة الدفع", d.method]];
+  const en = `<h2 style="margin:0 0 12px;font-size:18px">Hello ${esc(d.name)}, here is your receipt</h2>
+<table role="presentation" cellpadding="0" cellspacing="0">${rowsEn.map(([k, v]) => row(k, v)).join("")}</table>
+<p>Your PAID receipt is attached as a PDF. Thank you for travelling with RideSaudi.</p>`;
+  const arb = `<div dir="rtl" style="text-align:right"><h2 style="margin:0 0 12px;font-size:18px">مرحبًا ${esc(d.name)}، هذا إيصال الدفع الخاص بك</h2>
+<table role="presentation" cellpadding="0" cellspacing="0">${rowsAr.map(([k, v]) => row(k, v)).join("")}</table>
+<p>إيصال الدفع (مدفوع) مرفق بصيغة PDF. شكرًا لسفرك مع RideSaudi.</p></div>`;
+  const html = layout({ title: `Receipt ${d.receiptRef}`, bodyHtml: ar ? `${arb}<hr style="border:0;border-top:1px solid #dde3ec;margin:20px 0">${en}` : en });
+  const text = [
+    ...(ar ? [`مرحبًا ${d.name}، هذا إيصال الدفع الخاص بك.`, ...rowsAr.map(([k, v]) => `${k}: ${v}`), "إيصال الدفع (مدفوع) مرفق بصيغة PDF. شكرًا لسفرك مع RideSaudi.", "", "----------", ""] : []),
+    `Hello ${d.name}, here is your receipt.`, ...rowsEn.map(([k, v]) => `${k}: ${v}`), "Your PAID receipt is attached as a PDF. Thank you for travelling with RideSaudi.", "", "RideSaudi", `WhatsApp ${CONTACT.whatsappDisplay} (WhatsApp only)`,
+  ].join("\n");
+  return { subject: `RideSaudi receipt ${d.receiptRef}${ar ? " | إيصال" : ""} – ${d.pickup} to ${d.dropoff}`, html, text };
+}
+
+export function thankYouEmail(d: { name: string; bookingRef: string; locale?: string | null; link?: { url: string; label: string } | null; note?: string; reviewUrl?: string | null }): Rendered {
+  const ar = d.locale === "ar";
+  const n = esc(firstName(d.name));
+  const en = `<h2 style="margin:0 0 12px;font-size:18px">Thank you, ${n}</h2>
+<p>It was a pleasure to take you on your trip (booking ${esc(d.bookingRef)}). We hope it went well.</p>
+${d.note ? `<p>${esc(d.note).replace(/\n/g, "<br>")}</p>` : ""}${d.link ? button(d.link.url, d.link.label) : ""}
+${d.reviewUrl ? `<p>If you have a minute, a short review helps other travellers find us: <a href="${esc(d.reviewUrl)}">${esc(d.reviewUrl)}</a></p>` : "<p>If anything was not right, just reply to this email and we will fix it.</p>"}
+<p>Need another ride? Message us on WhatsApp <span dir="ltr">${esc(CONTACT.whatsappDisplay)}</span> or visit <a href="${esc(SITE_URL)}">${esc(SITE_URL.replace(/^https?:\/\//, ""))}</a>.</p>
+<p>Kind regards,<br>RideSaudi</p>`;
+  const arb = `<div dir="rtl" style="text-align:right"><h2 style="margin:0 0 12px;font-size:18px">شكرًا لك ${n}</h2>
+<p>سعدنا بخدمتك في رحلتك (رقم الحجز ${esc(d.bookingRef)}). نتمنى أنها كانت رحلة ممتازة.</p>
+${d.note ? `<p>${esc(d.note).replace(/\n/g, "<br>")}</p>` : ""}${d.link ? button(d.link.url, d.link.label) : ""}
+${d.reviewUrl ? `<p>إن كان لديك دقيقة، تقييم قصير يساعد مسافرين آخرين على إيجادنا: <a href="${esc(d.reviewUrl)}">${esc(d.reviewUrl)}</a></p>` : "<p>إن لم يكن شيء على ما يرام، رد على هذه الرسالة وسنصلحه.</p>"}
+<p>تحتاج رحلة أخرى؟ راسلنا على واتساب <span dir="ltr">${esc(CONTACT.whatsappDisplay)}</span>.</p>
+<p>مع تحيات RideSaudi</p></div>`;
+  const html = layout({ title: "Thank you from RideSaudi", bodyHtml: ar ? `${arb}<hr style="border:0;border-top:1px solid #dde3ec;margin:20px 0">${en}` : en });
+  const text = [
+    ...(ar ? [`شكرًا لك ${firstName(d.name)}، سعدنا بخدمتك (الحجز ${d.bookingRef}).`, ...(d.link ? [`${d.link.label}: ${d.link.url}`] : []), "", "----------", ""] : []),
+    `Thank you, ${firstName(d.name)}. It was a pleasure to take you on your trip (booking ${d.bookingRef}).`,
+    ...(d.note ? ["", d.note] : []), ...(d.link ? ["", `${d.link.label}: ${d.link.url}`] : []),
+    ...(d.reviewUrl ? ["", `A short review helps other travellers: ${d.reviewUrl}`] : ["", "If anything was not right, reply to this email and we will fix it."]),
+    "", `Need another ride? WhatsApp ${CONTACT.whatsappDisplay}`, "", "Kind regards,", "RideSaudi",
+  ].join("\n");
+  return { subject: `Thank you from RideSaudi${ar ? " | شكرًا لك" : ""}`, html, text };
+}
+
+/** Receipt email with the PAID PDF attached. */
+export async function sendReceiptEmail(b: ReceiptBundle, opts: { attemptKey: string }): Promise<SendOutcome> {
+  const to = b.customer.email;
+  if (!to) return { status: "skipped", reason: "customer has no email address" };
+  const cfg = emailConfig();
+  if (cfg.provider === "none") return { status: "skipped", reason: "EMAIL_PROVIDER is not configured" };
+  const pdf = await renderReceiptPdf(receiptPdfData(b));
+  const m = receiptEmail({
+    name: b.customer.name, receiptRef: b.receipt.reference, bookingRef: b.inquiry.reference, pickup: b.inquiry.pickup, dropoff: b.inquiry.dropoff,
+    amount: money(b.receipt.amount, b.receipt.currency), method: paymentReceiptLabel(b.receipt.method), locale: b.inquiry.locale,
+  });
+  return sendEmail({
+    template: "receipt", to, bcc: await copyRecipients(to), subject: m.subject, html: m.html, text: m.text,
+    relatedType: "receipt", relatedId: b.receipt.id, idempotencyKey: `receipt:${b.receipt.id}:${opts.attemptKey}`,
+    attachments: [{ filename: receiptFilename(b.receipt.reference), content: pdf, contentType: "application/pdf" }],
+  }, cfg);
+}
+
+/** Thank-you email with the configured link button (e.g. Trust Wallet) and review link. */
+export async function sendThankYouEmail(b: { inquiry: { id: string; reference: string; locale: string | null }; customer: { name: string; email: string | null } }, opts: { attemptKey: string }): Promise<SendOutcome> {
+  const to = b.customer.email;
+  if (!to) return { status: "skipped", reason: "customer has no email address" };
+  const cfg = emailConfig();
+  if (cfg.provider === "none") return { status: "skipped", reason: "EMAIL_PROVIDER is not configured" };
+  const s = await getSettings();
+  const m = thankYouEmail({
+    name: b.customer.name, bookingRef: b.inquiry.reference, locale: b.inquiry.locale, note: s.thankYouNote || undefined,
+    link: s.thankYouLinkUrl ? { url: s.thankYouLinkUrl, label: s.thankYouLinkLabel || "Open link" } : null, reviewUrl: s.reviewUrl || null,
+  });
+  return sendEmail({
+    template: "thank_you", to, bcc: await copyRecipients(to), subject: m.subject, html: m.html, text: m.text,
+    relatedType: "inquiry", relatedId: b.inquiry.id, idempotencyKey: `thankyou:${b.inquiry.id}:${opts.attemptKey}`,
+  }, cfg);
+}

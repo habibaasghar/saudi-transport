@@ -62,7 +62,7 @@ async function upsertCustomer(tx: Tx, i: NewInquiry): Promise<{ id: string; exis
     return { id: existing.id, existed: true };
   }
   const [c] = await tx.insert(schema.customers)
-    .values({ name: i.name, email, phone: i.phone, countryCode: i.countryCode ?? null })
+    .values({ name: i.name, email, phone: i.phone || null, countryCode: i.countryCode ?? null })
     .returning({ id: schema.customers.id });
   return { id: c.id, existed: false };
 }

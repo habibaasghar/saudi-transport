@@ -1,49 +1,85 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getInquiry } from "@/server/services/crm";
+import { getSettings } from "@/server/services/settings";
+import { requireAdmin } from "@/server/auth/session";
 import { fleetCategories, otherVehicleValue } from "@/content/fleet";
-import { addDays, DEFAULT_EXCLUSIONS, DEFAULT_INCLUSIONS, ksaToday, money, statusLabel } from "@/lib/quotation";
-import { NoteForm, QuotationForm, QuoteStatusButtons, ReviewRequestButton, SendQuoteButton, StatusForm } from "./forms";
+import { addDays, DEFAULT_EXCLUSIONS, DEFAULT_INCLUSIONS, ksaToday, money, paymentLabel, STAGES, stageOf, statusLabel } from "@/lib/quotation";
+import { driverDetailsForCustomer, driverMessage, followUpWhatsApp, quoteWhatsApp, thanksWhatsApp, waLink } from "@/lib/messages";
+import {
+  ArchiveButton, CompleteForm, DriverForm, EditBookingForm, FollowUpForm, MessageCard, NoteForm, QuotationForm, QuoteStatusButtons, ReceiptActions,
+  ReviewRequestButton, SendQuoteButton, StatusForm, ThanksButton,
+} from "./forms";
 import { REVIEW_ACTIVITY, reviewRequestDue, reviewRequestHref, reviewRequestMessage } from "@/lib/review-request";
 import { COMPANY } from "@/config/company";
 import { priceTrip, ROUND_TRIP_MARKUP_SAR, suggestForInquiry } from "@/server/pricing/rate-card";
+import { Icon } from "../../../_ui/icons";
+import { StatusBadge, ksa } from "../../../_ui/parts";
 
-const ksa = (d: Date) => d.toLocaleString("en-GB", { timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "short" });
+export const metadata: Metadata = { title: "Booking" };
 
 function Dl({ rows }: { rows: [string, React.ReactNode][] }) {
   return <dl className="dl">{rows.filter(([, v]) => v !== null && v !== undefined && v !== "").map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }
 
-export default async function InquiryPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const d = await getInquiry(id);
+export default async function InquiryPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ added?: string; price?: string; pay?: string; vehicle?: string }> }) {
+  const me = await requireAdmin();
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const [d, settings] = await Promise.all([getInquiry(id), getSettings()]);
   if (!d) notFound();
   const { inquiry: i, customer: c } = d;
-  const wa = (c.phone ?? "").replace(/\D/g, "").replace(/^00/, "");
   const today = ksaToday();
   const created = d.activities.find((a) => a.type === "created");
   const attribution = (created?.meta as { attribution?: Record<string, string> } | null)?.attribution;
-  const vehicles = fleetCategories.map((v) => v.value);
+  const vehicles = ["SUV", ...fleetCategories.map((v) => v.value)];
   const reviewDue = reviewRequestDue(i, today);
   const reviewAsked = d.activities.find((a) => a.type === REVIEW_ACTIVITY);
-  // Internal rate card (src/server/pricing/rate-card.ts): vendor cost, selling price and margin. Rendered only here, behind requireAdmin().
   const rate = suggestForInquiry(i);
-  const reviewHref = reviewRequestHref(c.phone, reviewRequestMessage({ name: c.name, locale: i.locale, reviewsUrl: COMPANY.reviewsUrl }));
+  const reviewHref = reviewRequestHref(c.phone, reviewRequestMessage({ name: c.name, locale: i.locale, reviewsUrl: settings.reviewUrl || COMPANY.reviewsUrl }));
+
+  const stage = stageOf(i.status);
+  const stageIdx = STAGES.findIndex((s) => s.key === stage);
+  const cancelled = stage === "cancelled";
+  const live = d.quotes.filter((q) => q.status !== "cancelled" && q.status !== "declined");
+  const quote = live.find((q) => q.status === "accepted") ?? live[0] ?? null;
+  const paidTotal = d.receipts.filter((r) => !r.voidedAt).reduce((a, r) => a + Number(r.amount), 0);
+  const completed = i.status === "completed";
+  const msgB = { ...i, locale: i.locale };
+  const msgC = { name: c.name, phone: c.phone, email: c.email };
+  const msgQ = quote ? { amount: quote.amount, currency: quote.currency, vehicle: quote.vehicle, paymentMethod: quote.paymentMethod, reference: quote.reference } : null;
+  const driverWa = waLink(i.driverPhone, driverMessage(msgB, msgC, msgQ));
+  const defaultPay = sp.pay && sp.pay in { cash: 1, link: 1, stc_pay: 1, bank: 1, crypto: 1 } ? sp.pay : settings.defaultPayment;
+  const prefillAmount = quote?.amount ? String(Number(quote.amount)) : (sp.price ?? (rate ? String(rate.sellingSar) : ""));
 
   return (
     <>
-      <p><Link href="/admin/inquiries/">← All inquiries</Link></p>
+      <Link href="/admin/inquiries/" className="crumb"><Icon.bookings />All bookings</Link>
+      {sp.added && <div className="callout good"><b>Booking saved.</b> Next: create the quotation below{sp.price ? ` (the price ${money(sp.price)} is already filled in)` : ""}.</div>}
       <div className="top">
         <div>
           <h1>{i.reference} · {i.pickup} → {i.dropoff}</h1>
-          <p className="muted">Received {ksa(i.createdAt)} (KSA) via {i.source}{i.locale ? ` · ${i.locale === "ar" ? "Arabic" : "English"} site` : ""}</p>
+          <p className="muted">Received {ksa(i.createdAt)} (KSA) via {i.source === "manual" ? `manual entry` : i.source}{i.locale ? ` · ${i.locale === "ar" ? "Arabic" : "English"}` : ""}</p>
         </div>
-        <span className={`badge big ${i.status}`}>{statusLabel(i.status)}</span>
+        <div className="inline">
+          {completed && <span className="paid-stamp">PAID</span>}
+          <StatusBadge status={i.status} big />
+        </div>
       </div>
+
+      {!cancelled && (
+        <ol className="stepper" aria-label="Progress">
+          {STAGES.map((s, n) => (
+            <li key={s.key} className={n < stageIdx || completed ? "done" : n === stageIdx ? "now" : ""} title={s.hint}>
+              <i>{n < stageIdx || completed ? <Icon.check /> : n + 1}</i>{s.label}
+            </li>
+          ))}
+        </ol>
+      )}
 
       <div className="detail">
         <div className="col">
-          <section className="card">
+          <section className="card rise">
             <h2>Journey</h2>
             <Dl rows={[
               ["Trip type", i.tripType === "round_trip" ? "Round trip" : "One way"],
@@ -59,13 +95,22 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
               ["Service", i.serviceKey],
               ["Special requirements", i.specialRequirements ? <span className="pre">{i.specialRequirements}</span> : ""],
               ["Customer notes", i.customerNotes ? <span className="pre">{i.customerNotes}</span> : ""],
+              ["Follow-up reminder", i.followUpAt],
               ["Sent from page", i.sourcePage],
               ["Campaign", attribution ? Object.entries(attribution).map(([k, v]) => `${k}=${v}`).join(", ") : ""],
             ]} />
+            <details>
+              <summary><Icon.edit /> Edit booking details</summary>
+              <EditBookingForm vehicles={vehicles} d={{
+                id: i.id, name: c.name, email: c.email ?? "", phone: c.phone ?? "", pickup: i.pickup, dropoff: i.dropoff, pickupDate: i.pickupDate, pickupTime: i.pickupTime, tripType: i.tripType === "round_trip" ? "round_trip" : "one_way",
+                returnDate: i.returnDate ?? "", returnTime: i.returnTime ?? "", adults: i.adults, children: i.children, largeBags: i.largeBags, smallBags: i.smallBags,
+                vehiclePref: i.vehiclePref ?? "", flightNo: i.flightNo ?? "", customerNotes: i.customerNotes ?? "",
+              }} />
+            </details>
           </section>
 
           {rate && (
-            <section className="card">
+            <section className="card rise" style={{ "--i": 1 } as React.CSSProperties}>
               <h2>Rate card: {rate.rate.label} <span className="badge">internal · confidential</span></h2>
               <table className="rates">
                 <thead><tr><th></th><th>Vendor cost</th><th>Selling price</th><th>Margin</th></tr></thead>
@@ -74,10 +119,8 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
                     const p = priceTrip(rate.rate, t);
                     return (
                       <tr key={t} style={t === rate.tripType ? { fontWeight: 700 } : undefined}>
-                        <td>{t === "round_trip" ? "Round trip" : "One way"}{t === rate.tripType ? " (this inquiry)" : ""}</td>
-                        <td>{money(p.vendorCostSar)}</td>
-                        <td>{money(p.sellingSar)}</td>
-                        <td>{money(p.marginSar)} ({Math.round(p.marginPct * 100)}%)</td>
+                        <td>{t === "round_trip" ? "Round trip" : "One way"}{t === rate.tripType ? " (this booking)" : ""}</td>
+                        <td>{money(p.vendorCostSar)}</td><td>{money(p.sellingSar)}</td><td>{money(p.marginSar)} ({Math.round(p.marginPct * 100)}%)</td>
                       </tr>
                     );
                   })}
@@ -91,8 +134,8 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
             </section>
           )}
 
-          <section className="card">
-            <h2>Quotations ({d.quotes.length})</h2>
+          <section className="card rise" style={{ "--i": 2 } as React.CSSProperties}>
+            <h2><Icon.quote />Quotations ({d.quotes.length})</h2>
             {d.quotes.length === 0 && <p className="muted">No quotation yet.</p>}
             {d.quotes.map((q) => (
               <div key={q.id} className="quote-item">
@@ -100,10 +143,10 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
                   <b>{q.reference}</b> <span className={`badge q-${q.status}`}>{statusLabel(q.status)}</span>
                   <span className="amt">{money(q.amount, q.currency)}</span>
                 </div>
-                <p className="muted">{q.vehicle} · valid until {q.validUntil} · created {ksa(q.createdAt)}{q.sentAt ? ` · emailed ${ksa(q.sentAt)} to ${q.sentTo}` : ""}</p>
+                <p className="muted">{q.vehicle} · {paymentLabel(q.paymentMethod)} · valid until {q.validUntil} · created {ksa(q.createdAt)}{q.sentAt ? ` · emailed ${ksa(q.sentAt)} to ${q.sentTo}` : ""}</p>
                 <div className="actions">
-                  <a className="btn" href={`/api/admin/quotations/${q.id}/pdf/`} target="_blank" rel="noopener">View PDF</a>
-                  <a className="btn ghost-dark" href={`/api/admin/quotations/${q.id}/pdf/?download=1`}>Download PDF</a>
+                  <a className="btn soft sm" href={`/api/admin/quotations/${q.id}/pdf/`} target="_blank" rel="noopener">View PDF</a>
+                  <a className="btn soft sm" href={`/api/admin/quotations/${q.id}/pdf/?download=1`}><Icon.download />Download</a>
                   {q.status !== "cancelled" && <SendQuoteButton quotationId={q.id} email={c.email} sent={!!q.sentAt} />}
                 </div>
                 {(q.status === "sent" || q.status === "draft") && <QuoteStatusButtons quotationId={q.id} />}
@@ -112,14 +155,41 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
             <details open={d.quotes.length === 0}>
               <summary><b>{d.quotes.length ? "New / revised quotation" : "Create quotation"}</b></summary>
               <QuotationForm id={i.id} vehicles={vehicles} d={{
-                vehicle: i.vehiclePref && i.vehiclePref !== otherVehicleValue ? i.vehiclePref : "",
-                validUntil: addDays(today, 2), minDate: today, inclusions: DEFAULT_INCLUSIONS, exclusions: DEFAULT_EXCLUSIONS,
-                amount: rate ? String(rate.sellingSar) : "",
+                vehicle: sp.vehicle && sp.vehicle !== otherVehicleValue ? sp.vehicle : i.vehiclePref && i.vehiclePref !== otherVehicleValue ? i.vehiclePref : "",
+                validUntil: addDays(today, settings.defaultValidDays), minDate: today, inclusions: DEFAULT_INCLUSIONS, exclusions: DEFAULT_EXCLUSIONS,
+                amount: prefillAmount, payment: defaultPay, canEmail: !!c.email,
               }} />
             </details>
           </section>
 
-          <section className="card">
+          <section className="card rise" style={{ "--i": 3 } as React.CSSProperties}>
+            <h2><Icon.receipt />Payment &amp; receipt {paidTotal > 0 && <span className="badge accepted">Received {money(paidTotal)}</span>}</h2>
+            {d.receipts.map((r) => (
+              <div key={r.id} className="quote-item">
+                <div className="quote-head">
+                  <b>{r.reference}</b> {r.voidedAt ? <span className="badge q-cancelled">Void</span> : <span className="badge accepted">Paid</span>}
+                  <span className="amt">{money(r.amount, r.currency)}</span>
+                </div>
+                <p className="muted">{r.method.replace("_", " ")} · {ksa(r.paidAt)}{r.sentAt ? ` · emailed ${ksa(r.sentAt)} to ${r.sentTo}` : " · not emailed yet"}</p>
+                <ReceiptActions receiptId={r.id} email={c.email} voided={!!r.voidedAt} canVoid={me.role !== "staff"} />
+              </div>
+            ))}
+            {completed ? (
+              <div className="callout good">
+                <b>Trip completed{i.completedAt ? ` ${ksa(i.completedAt)}` : ""}.</b> {d.activities.some((a) => a.type === "thank_you") ? "Thank-you email already sent." : "Thank-you email not sent yet."}
+                <div className="actions"><ThanksButton id={i.id} email={c.email} /></div>
+              </div>
+            ) : cancelled ? (
+              <p className="muted">This booking is cancelled.</p>
+            ) : (
+              <>
+                <p className="muted">When the trip is done and the customer has paid, record it here. This issues the PAID receipt, marks the trip completed and can email the receipt and the thank-you message for you.</p>
+                <CompleteForm id={i.id} quotationId={quote?.id ?? ""} amount={paidTotal > 0 && quote ? String(Math.max(Number(quote.amount) - paidTotal, 0) || "") : prefillAmount} method={quote?.paymentMethod ?? defaultPay} today={today} canEmail={!!c.email} autoSend={settings.autoSendOnComplete} />
+              </>
+            )}
+          </section>
+
+          <section className="card rise" style={{ "--i": 4 } as React.CSSProperties}>
             <h2>Activity</h2>
             <ul className="timeline">{d.activities.map((a) => <li key={a.id}><time>{ksa(a.createdAt)}</time> {a.summary}</li>)}</ul>
             {d.emails.length > 0 && <>
@@ -129,8 +199,8 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
           </section>
         </div>
 
-        <div className="col side-col">
-          <section className="card">
+        <div className="col">
+          <section className="card rise" style={{ "--i": 1 } as React.CSSProperties}>
             <h2>Customer</h2>
             <Dl rows={[
               ["Name", c.name],
@@ -138,32 +208,56 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
               ["Email", c.email ? <a href={`mailto:${c.email}?subject=${encodeURIComponent(`RideSaudi ${i.reference}`)}`}>{c.email}</a> : "—"],
             ]} />
             <div className="actions">
-              {wa.length >= 8 && <a className="btn wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${c.name}, this is RideSaudi about your request ${i.reference} (${i.pickup} to ${i.dropoff}).`)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+              {waLink(c.phone, `Hello ${c.name}, this is RideSaudi about your request ${i.reference} (${i.pickup} to ${i.dropoff}).`) && (
+                <a className="btn wa sm" href={waLink(c.phone, `Hello ${c.name}, this is RideSaudi about your request ${i.reference} (${i.pickup} to ${i.dropoff}).`)!} target="_blank" rel="noopener noreferrer"><Icon.whatsapp />WhatsApp customer</a>
+              )}
             </div>
             {d.previous.length > 0 && <>
-              <h3>Earlier inquiries</h3>
-              <ul className="plain">{d.previous.map((p) => <li key={p.id}><a href={`/admin/inquiries/${p.id}/`}>{p.reference}</a> · {statusLabel(p.status)} · {ksa(p.createdAt)}</li>)}</ul>
+              <h3>Earlier bookings</h3>
+              <ul className="plain">{d.previous.map((p) => <li key={p.id}><Link href={`/admin/inquiries/${p.id}/`}>{p.reference}</Link> · {statusLabel(p.status)} · {ksa(p.createdAt)}</li>)}</ul>
             </>}
           </section>
+
+          <section className="card rise" style={{ "--i": 2 } as React.CSSProperties}>
+            <h2><Icon.whatsapp />Ready-made messages</h2>
+            <p className="hint">Copy or open in WhatsApp. Nothing is sent from here.</p>
+            {msgQ && <MessageCard title="Quotation to customer" text={quoteWhatsApp(msgB, msgC, msgQ)} href={waLink(c.phone, quoteWhatsApp(msgB, msgC, msgQ))} hrefLabel="Open chat with customer" />}
+            <MessageCard title="Follow-up to customer" text={followUpWhatsApp(msgB, msgC)} href={waLink(c.phone, followUpWhatsApp(msgB, msgC))} hrefLabel="Open chat with customer" />
+            <MessageCard title="Job message for the driver (English)" text={driverMessage(msgB, msgC, msgQ)} href={driverWa} hrefLabel={i.driverPhone ? `WhatsApp ${i.driverName || "driver"}` : "Add the driver's phone first"} />
+            {(i.driverName || i.driverPhone) && <MessageCard title="Driver details to customer" text={driverDetailsForCustomer(msgB, msgC)} href={waLink(c.phone, driverDetailsForCustomer(msgB, msgC))} hrefLabel="Open chat with customer" />}
+            {completed && <MessageCard title="Thank-you on WhatsApp" text={thanksWhatsApp(msgB, msgC)} href={waLink(c.phone, thanksWhatsApp(msgB, msgC))} hrefLabel="Open chat with customer" />}
+          </section>
+
+          <section className="card rise" style={{ "--i": 3 } as React.CSSProperties}>
+            <h2><Icon.car />Driver &amp; vehicle</h2>
+            <DriverForm id={i.id} d={{ driverName: i.driverName ?? "", driverPhone: i.driverPhone ?? "", vehicleModel: i.vehicleModel ?? "", vehiclePlate: i.vehiclePlate ?? "" }} />
+          </section>
+
           {reviewDue && (
-            <section className="card">
+            <section className="card rise">
               <h2>Ask for a review</h2>
               <p className="muted">
                 {reviewAsked ? `Asked ${ksa(reviewAsked.createdAt)}. Ask only once; open it again only if the message was not sent.` : "The trip date has passed. Send one short thank-you with a review link. Never offer anything in return for a review."}
               </p>
-              {!COMPANY.reviewsUrl && <p className="hint">No review link yet: the message asks for feedback by reply. Add reviewsUrl in src/config/company.ts once a public review profile exists.</p>}
-              {reviewHref ? <ReviewRequestButton id={i.id} href={reviewHref} asked={!!reviewAsked} /> : <p className="hint">No usable WhatsApp number on this inquiry.</p>}
+              {!(settings.reviewUrl || COMPANY.reviewsUrl) && <p className="hint">No review link yet: the message asks for feedback by reply. Add one in Settings.</p>}
+              {reviewHref ? <ReviewRequestButton id={i.id} href={reviewHref} asked={!!reviewAsked} /> : <p className="hint">No usable WhatsApp number on this booking.</p>}
             </section>
           )}
-          <section className="card">
-            <h2>Status</h2>
+
+          <section className="card rise" style={{ "--i": 4 } as React.CSSProperties}>
+            <h2><Icon.clock />Status &amp; reminder</h2>
             <StatusForm id={i.id} status={i.status} />
+            <h3>Follow-up reminder</h3>
+            <FollowUpForm id={i.id} value={i.followUpAt ?? ""} />
           </section>
-          <section className="card">
+
+          <section className="card rise" style={{ "--i": 5 } as React.CSSProperties}>
             <h2>Internal notes</h2>
             <NoteForm id={i.id} />
             <ul className="notes">{d.notes.map((n) => <li key={n.id}><time>{ksa(n.createdAt)} · {n.author ?? "staff"}</time><p className="pre">{n.body}</p></li>)}</ul>
           </section>
+
+          {me.role !== "staff" && <section className="card"><h2>Danger zone</h2><ArchiveButton id={i.id} /></section>}
         </div>
       </div>
     </>

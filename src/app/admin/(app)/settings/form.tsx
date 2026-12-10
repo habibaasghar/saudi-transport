@@ -1,0 +1,49 @@
+"use client";
+import { useActionState } from "react";
+import { PAYMENT_METHODS } from "@/lib/quotation";
+import type { CrmSettings } from "@/lib/crm-settings";
+import { useResultToast } from "../../_ui/ui";
+import { saveCrmSettings, type SettingsState } from "./actions";
+
+export function SettingsForm({ s, canEdit }: { s: CrmSettings; canEdit: boolean }) {
+  const [state, act, pending] = useActionState<SettingsState, FormData>(saveCrmSettings, {});
+  useResultToast(state);
+  const f = state.fields ?? {};
+  const err = (k: string) => (f[k] ? <span className="err">{f[k]}</span> : null);
+  return (
+    <form action={act} className="col">
+      <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0, display: "contents" }}>
+        <section className="card rise">
+          <h2>Thank-you email link</h2>
+          <p className="muted">After a trip is completed the customer gets a thank-you email. Add your link here (for example your Trust Wallet link) and it appears as a button. Leave it empty for no button.</p>
+          <div className="stack" style={{ marginTop: 0 }}>
+            <div className="grid2" style={{ gap: 10 }}>
+              <label>Link (https://…)<input name="thankYouLinkUrl" defaultValue={s.thankYouLinkUrl} placeholder="https://link.trustwallet.com/…" aria-invalid={!!f.thankYouLinkUrl} />{err("thankYouLinkUrl")}</label>
+              <label>Button text<input name="thankYouLinkLabel" defaultValue={s.thankYouLinkLabel} maxLength={60} placeholder="Trust Wallet" /></label>
+            </div>
+            <label>Extra sentence in the thank-you email (optional)<textarea name="thankYouNote" rows={2} defaultValue={s.thankYouNote} maxLength={600} /></label>
+            <label>Public review link (optional)<input name="reviewUrl" defaultValue={s.reviewUrl} placeholder="https://g.page/r/…" aria-invalid={!!f.reviewUrl} />{err("reviewUrl")}</label>
+          </div>
+        </section>
+        <section className="card rise" style={{ "--i": 1 } as React.CSSProperties}>
+          <h2>Emails</h2>
+          <div className="stack" style={{ marginTop: 0 }}>
+            <label>Send me a copy (BCC) of every customer email
+              <input name="bccEmails" defaultValue={s.bccEmails} placeholder="you@gmail.com, inforidesaudi@gmail.com" aria-invalid={!!f.bccEmails} />{err("bccEmails")}
+              <span className="hint">Quotation, receipt and thank-you emails. Empty = the ADMIN_NOTIFY_EMAIL address from the server settings. The customer never sees these addresses.</span>
+            </label>
+            <label className="check"><input type="checkbox" name="autoSendOnComplete" value="1" defaultChecked={s.autoSendOnComplete} />Tick “email receipt” and “send thank-you” by default when completing a trip</label>
+          </div>
+        </section>
+        <section className="card rise" style={{ "--i": 2 } as React.CSSProperties}>
+          <h2>Quotation defaults</h2>
+          <div className="grid2" style={{ gap: 10 }}>
+            <label>Valid for (days)<input name="defaultValidDays" type="number" min={1} max={30} defaultValue={s.defaultValidDays} />{err("defaultValidDays")}</label>
+            <label>Default payment<select name="defaultPayment" defaultValue={s.defaultPayment}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
+          </div>
+        </section>
+        {canEdit ? <div className="actions"><button className="btn" disabled={pending}>{pending ? "Saving…" : "Save settings"}</button></div> : <p className="hint">Only admins and owners can change settings.</p>}
+      </fieldset>
+    </form>
+  );
+}

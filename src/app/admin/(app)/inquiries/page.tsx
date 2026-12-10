@@ -1,24 +1,58 @@
-import { listInquiries } from "@/server/services/inquiry";
+/* eslint-disable @next/next/no-html-link-for-pages -- CSV export is a file download, not a page */
+import Link from "next/link";
+import type { Metadata } from "next";
+import { inquiryCounts, listInquiries } from "@/server/services/inquiry";
+import { listBoard } from "@/server/services/bookings";
 import { GROUP_LABEL, INQUIRY_STATUSES, STATUS_GROUPS, statusLabel, type StatusGroup } from "@/lib/quotation";
+import { ksaToday } from "@/lib/quotation";
+import { Icon } from "../../_ui/icons";
+import { Pager, StatusBadge } from "../../_ui/parts";
+import { Board, type BoardItem } from "./board";
+
+export const metadata: Metadata = { title: "Bookings" };
 
 const PAGE = 25;
 const GROUPS = Object.keys(STATUS_GROUPS) as StatusGroup[];
 
-export default async function Inquiries({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; group?: string; page?: string }> }) {
+export default async function Inquiries({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; group?: string; page?: string; view?: string }> }) {
   const sp = await searchParams;
+  const board = sp.view === "board";
   const page = Math.max(Number(sp.page) || 1, 1);
   const status = (INQUIRY_STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status : undefined;
   const group = GROUPS.includes(sp.group as StatusGroup) ? (sp.group as StatusGroup) : undefined;
   const q = sp.q?.trim().slice(0, 80) || undefined;
-  const { rows, total } = await listInquiries({ q, status, statuses: group ? STATUS_GROUPS[group] : undefined, limit: PAGE, offset: (page - 1) * PAGE });
-  const qs = (p: Record<string, string | undefined>) =>
-    `?${new URLSearchParams(Object.entries({ q, status, group, page: "1", ...p }).filter(([, v]) => v) as [string, string][])}`;
+
+  const head = (
+    <div className="page-head">
+      <div><h1>{board ? "Pipeline board" : "Bookings"}</h1><p className="sub">{board ? "Drag a booking to the next stage. Open it to quote, assign a driver or record payment." : "Every request, from the website and the ones you add yourself."}</p></div>
+      <div className="inline">
+        <div className="seg" role="tablist" aria-label="View"><Link href="/admin/inquiries/" className={board ? "" : "on"}>List</Link><Link href="/admin/inquiries/?view=board" className={board ? "on" : ""}>Board</Link></div>
+        <Link href="/admin/inquiries/new/" className="btn"><Icon.plus />Add booking</Link>
+      </div>
+    </div>
+  );
+
+  if (board) {
+    const rows = await listBoard();
+    const items: BoardItem[] = rows.map((r) => ({
+      id: r.id, reference: r.reference, status: r.status, pickup: r.pickup, dropoff: r.dropoff, pickupDate: r.pickupDate, pickupTime: r.pickupTime, adults: r.adults,
+      vehiclePref: r.vehiclePref, followUpAt: r.followUpAt, name: r.name, phone: r.phone, quoted: r.quoted, paid: r.paid,
+    }));
+    return <>{head}<Board items={items} today={ksaToday()} /></>;
+  }
+
+  const [{ rows, total }, counts] = await Promise.all([
+    listInquiries({ q, status, statuses: group ? STATUS_GROUPS[group] : undefined, limit: PAGE, offset: (page - 1) * PAGE }),
+    inquiryCounts(),
+  ]);
+  const gc = (g: StatusGroup) => STATUS_GROUPS[g].reduce((a, s) => a + (counts.byStatus[s] ?? 0), 0);
+  const qs = (p: Record<string, string | undefined>) => `?${new URLSearchParams(Object.entries({ q, status, group, page: "1", ...p }).filter(([, v]) => v) as [string, string][])}`;
   return (
     <>
-      <div className="top"><h1>Inquiries ({total})</h1></div>
-      <nav className="tabs" aria-label="Inquiry groups">
-        <a href={qs({ group: undefined, status: undefined })} aria-current={!group && !status ? "page" : undefined}>All</a>
-        {GROUPS.map((g) => <a key={g} href={qs({ group: g, status: undefined })} aria-current={group === g ? "page" : undefined}>{GROUP_LABEL[g]}</a>)}
+      {head}
+      <nav className="tabs" aria-label="Booking groups">
+        <Link href={qs({ group: undefined, status: undefined })} aria-current={!group && !status ? "page" : undefined}>All <i>{counts.total}</i></Link>
+        {GROUPS.map((g) => <Link key={g} href={qs({ group: g, status: undefined })} aria-current={group === g ? "page" : undefined}>{GROUP_LABEL[g]} <i>{gc(g)}</i></Link>)}
       </nav>
       <form className="filters" method="get">
         {group && <input type="hidden" name="group" value={group} />}
@@ -27,28 +61,25 @@ export default async function Inquiries({ searchParams }: { searchParams: Promis
           <option value="">Any status</option>
           {INQUIRY_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
         </select>
-        <button className="btn">Filter</button>
+        <button className="btn soft">Filter</button>
+        <a className="btn soft" href="/api/admin/export/"><Icon.download />CSV</a>
       </form>
-      {rows.length === 0 ? <div className="card empty">No inquiries match.</div> : (
+      {rows.length === 0 ? <div className="card empty">No bookings match. <Link href="/admin/inquiries/new/">Add one</Link>.</div> : (
         <div className="scroll"><table>
-          <thead><tr><th>Ref</th><th>Customer</th><th>Route</th><th>Travel</th><th>Pax / bags</th><th>Vehicle</th><th>Status</th><th>Received (KSA)</th></tr></thead>
+          <thead><tr><th>Ref</th><th>Customer</th><th>Route</th><th>Travel</th><th>Pax</th><th>Vehicle</th><th>Status</th><th>Received (KSA)</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id}>
-              <td><a href={`/admin/inquiries/${r.id}/`}><b>{r.reference}</b></a>{r.quotes > 0 && <><br /><small>{r.quotes} quote{r.quotes > 1 ? "s" : ""}</small></>}</td>
+              <td><Link href={`/admin/inquiries/${r.id}/`}><b>{r.reference}</b></Link>{r.source === "manual" && <><br /><small>added by hand</small></>}{r.quotes > 0 && <><br /><small>{r.quotes} quote{r.quotes > 1 ? "s" : ""}</small></>}</td>
               <td>{r.name}<br /><small>{r.phone}{r.email ? ` · ${r.email}` : ""}</small></td>
-              <td><a href={`/admin/inquiries/${r.id}/`}>{r.pickup} → {r.dropoff}</a>{r.tripType === "round_trip" && <><br /><small>Round trip</small></>}</td>
+              <td><Link href={`/admin/inquiries/${r.id}/`}>{r.pickup} → {r.dropoff}</Link>{r.tripType === "round_trip" && <><br /><small>Round trip</small></>}</td>
               <td>{r.pickupDate} {r.pickupTime}</td>
-              <td>{r.adults} / {r.largeBags}</td>
+              <td>{r.adults}</td>
               <td>{r.vehiclePref ?? "—"}</td>
-              <td><span className={`badge ${r.status}`}>{statusLabel(r.status)}</span></td>
+              <td><StatusBadge status={r.status} /></td>
               <td>{r.createdAt.toLocaleString("en-GB", { timeZone: "Asia/Riyadh", dateStyle: "short", timeStyle: "short" })}</td>
             </tr>))}</tbody>
         </table></div>)}
-      <div className="pager">
-        {page > 1 && <a href={qs({ page: String(page - 1) })}>← Prev</a>}
-        <span>Page {page} of {Math.max(Math.ceil(total / PAGE), 1)}</span>
-        {page * PAGE < total && <a href={qs({ page: String(page + 1) })}>Next →</a>}
-      </div>
+      <Pager page={page} total={total} per={PAGE} qs={(p) => qs({ page: p })} />
     </>
   );
 }

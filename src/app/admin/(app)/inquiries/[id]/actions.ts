@@ -3,69 +3,85 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/server/auth/session";
 import { addNote, createQuotation, getInquiry, getQuotation, logReviewRequest, markQuotationSent, setInquiryStatus, setQuotationStatus } from "@/server/services/crm";
+import { archiveBooking, completeTrip, getReceipt, logThankYou, markReceiptSent, saveDriver, setFollowUp, updateBooking, voidReceipt } from "@/server/services/bookings";
 import { sendQuotationEmail } from "@/server/email/quotation-email";
-import { checkValidity, INQUIRY_STATUSES, quotationInput } from "@/lib/quotation";
+import { sendReceiptEmail, sendThankYouEmail } from "@/server/email/crm-emails";
+import type { SendOutcome } from "@/server/email/send";
+import { checkValidity, INQUIRY_STATUSES, PAYMENT_KEYS, quotationInput } from "@/lib/quotation";
 import { marginFor, RATE_CARD_VERSION, suggestForInquiry } from "@/server/pricing/rate-card";
 
 /**
  * Every action authorises on its own (server actions are public POST endpoints): requireAdmin() verifies the Supabase
  * session with the Auth server AND an active admin_users row. Customer data never leaves the server except in the
- * quotation email the admin chooses to send.
+ * emails the admin chooses to send.
  */
-export type ActionState = { ok?: string; error?: string; fields?: Record<string, string> };
+export type ActionState = { ok?: string; error?: string; fields?: Record<string, string>; at?: number };
 
 const uuid = z.string().uuid();
 const path = (id: string) => `/admin/inquiries/${id}/`;
+const done = (ok: string): ActionState => ({ ok, at: Date.now() });
+const fail = (error: string, fields?: Record<string, string>): ActionState => ({ error, fields, at: Date.now() });
+const text = (form: FormData, k: string) => String(form.get(k) ?? "").trim();
+const opt = (form: FormData, k: string) => text(form, k) || null;
+
+/** One plain sentence for what happened to an email, so staff never wonder whether it went out. */
+function mailResult(what: string, to: string | null, r: SendOutcome | null): string {
+  if (!r) return "";
+  if (r.status === "accepted") return `${what} sent to ${to}.`;
+  if (r.status === "duplicate") return `${what}: already sent.`;
+  if (r.status === "skipped") return `${what} not sent (${r.reason}).`;
+  return `${what} FAILED (${r.error}).`;
+}
 
 export async function changeStatus(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await requireAdmin();
   const id = uuid.safeParse(form.get("id"));
   const status = z.enum(INQUIRY_STATUSES).safeParse(form.get("status"));
-  if (!id.success || !status.success) return { error: "Choose a valid status." };
+  if (!id.success || !status.success) return fail("Choose a valid status.");
   try {
     await setInquiryStatus(id.data, status.data, me);
   } catch {
-    return { error: "Could not update the status." };
+    return fail("Could not update the status.");
   }
   revalidatePath(path(id.data));
-  return { ok: "Status updated." };
+  return done("Status updated.");
 }
 
 export async function requestReview(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await requireAdmin();
   const id = uuid.safeParse(form.get("id"));
-  if (!id.success) return { error: "Unknown inquiry." };
+  if (!id.success) return fail("Unknown inquiry.");
   try {
     await logReviewRequest(id.data, me);
   } catch {
-    return { error: "WhatsApp opened, but the request could not be logged." };
+    return fail("WhatsApp opened, but the request could not be logged.");
   }
   revalidatePath(path(id.data));
-  return { ok: "Logged. Send the message in the WhatsApp tab that opened." };
+  return done("Logged. Send the message in the WhatsApp tab that opened.");
 }
 
 export async function saveNote(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await requireAdmin();
   const id = uuid.safeParse(form.get("id"));
   const body = z.string().trim().min(1).max(4000).safeParse(form.get("body"));
-  if (!id.success || !body.success) return { error: "Write a note first (max 4000 characters)." };
+  if (!id.success || !body.success) return fail("Write a note first (max 4000 characters).");
   await addNote(id.data, body.data, me);
   revalidatePath(path(id.data));
-  return { ok: "Note saved." };
+  return done("Note saved.");
 }
 
 export async function saveQuotation(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await requireAdmin();
   const id = uuid.safeParse(form.get("id"));
-  if (!id.success) return { error: "Unknown inquiry." };
-  const parsed = quotationInput.safeParse(Object.fromEntries(["vehicle", "amount", "currency", "validUntil", "inclusions", "exclusions", "notes"].map((k) => [k, form.get(k) ?? undefined])));
+  if (!id.success) return fail("Unknown inquiry.");
+  const parsed = quotationInput.safeParse(Object.fromEntries(["vehicle", "amount", "currency", "validUntil", "paymentMethod", "inclusions", "exclusions", "notes"].map((k) => [k, form.get(k) ?? undefined])));
   if (!parsed.success) {
     const fields: Record<string, string> = {};
     for (const i of parsed.error.issues) fields[String(i.path[0])] ??= i.message;
-    return { error: "Please fix the highlighted fields.", fields };
+    return fail("Please fix the highlighted fields.", fields);
   }
   const late = checkValidity(parsed.data.validUntil);
-  if (late) return { error: late, fields: { validUntil: late } };
+  if (late) return fail(late, { validUntil: late });
   try {
     // Rate-card routes: keep vendor cost and margin on the internal activity log (never on the quotation or PDF).
     const inq = await getInquiry(id.data);
@@ -73,11 +89,22 @@ export async function saveQuotation(_: ActionState, form: FormData): Promise<Act
     const m = rate ? marginFor(Number(parsed.data.amount), rate) : null;
     const pricing = rate && m ? { rateId: rate.rate.id, rateVersion: RATE_CARD_VERSION, tripType: rate.tripType, vendorCostSar: rate.vendorCostSar, suggestedSar: rate.sellingSar, quotedSar: Number(parsed.data.amount), marginSar: m.marginSar } : undefined;
     const q = await createQuotation(id.data, parsed.data, me, pricing);
+    let sent = "";
+    if (form.get("sendNow") === "1" && inq) {
+      const b = await getQuotation(q.id);
+      if (!b) sent = " Could not load it to email.";
+      else if (!b.customer.email) sent = " No customer email, so share the PDF on WhatsApp.";
+      else {
+        const r = await sendQuotationEmail(b, { attemptKey: String(form.get("attempt") || Date.now()) });
+        if (r.status === "accepted") await markQuotationSent(b.quote.id, b.customer.email, me);
+        sent = ` ${mailResult("Quotation email", b.customer.email, r)}`;
+      }
+    }
     revalidatePath(path(id.data));
-    if (m?.belowCost) return { ok: `Quotation ${q.reference} created, but the amount is BELOW the vendor cost (${pricing!.vendorCostSar} SAR). Check before sending.` };
-    return { ok: `Quotation ${q.reference} created. Download the PDF or email it to the customer below.` };
+    if (m?.belowCost) return done(`Quotation ${q.reference} created, but the amount is BELOW the vendor cost (${pricing!.vendorCostSar} SAR). Check before sending.${sent}`);
+    return done(`Quotation ${q.reference} created.${sent || " Download the PDF or email it to the customer below."}`);
   } catch {
-    return { error: "Could not save the quotation." };
+    return fail("Could not save the quotation.");
   }
 }
 
@@ -85,31 +112,198 @@ export async function emailQuotation(_: ActionState, form: FormData): Promise<Ac
   const me = await requireAdmin();
   const qid = uuid.safeParse(form.get("quotationId"));
   const attempt = z.string().regex(/^[a-z0-9-]{6,40}$/i).safeParse(form.get("attempt"));
-  if (!qid.success || !attempt.success) return { error: "Unknown quotation." };
+  if (!qid.success || !attempt.success) return fail("Unknown quotation.");
   const b = await getQuotation(qid.data);
-  if (!b) return { error: "Unknown quotation." };
-  if (!b.customer.email) return { error: "This customer gave no email address. Send the PDF on WhatsApp instead." };
-  if (b.quote.status === "cancelled") return { error: "This quotation is cancelled." };
+  if (!b) return fail("Unknown quotation.");
+  if (!b.customer.email) return fail("This customer gave no email address. Send the PDF on WhatsApp instead.");
+  if (b.quote.status === "cancelled") return fail("This quotation is cancelled.");
   const r = await sendQuotationEmail(b, { attemptKey: attempt.data });
   revalidatePath(path(b.inquiry.id));
   if (r.status === "accepted") {
     await markQuotationSent(b.quote.id, b.customer.email, me);
     revalidatePath(path(b.inquiry.id));
-    return { ok: `Sent to ${b.customer.email}. (Accepted by the mail server; delivery itself is not confirmed.)` };
+    return done(`Sent to ${b.customer.email}. (Accepted by the mail server; delivery itself is not confirmed.)`);
   }
-  if (r.status === "duplicate") return { error: "This send was already processed. Reload the page." };
-  if (r.status === "skipped") return { error: `Not sent: ${r.reason}.` };
-  return { error: `Sending failed: ${r.error}` };
+  if (r.status === "duplicate") return fail("This send was already processed. Reload the page.");
+  if (r.status === "skipped") return fail(`Not sent: ${r.reason}.`);
+  return fail(`Sending failed: ${r.error}`);
 }
 
 export async function changeQuotationStatus(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await requireAdmin();
   const qid = uuid.safeParse(form.get("quotationId"));
   const st = z.enum(["accepted", "declined", "cancelled"]).safeParse(form.get("status"));
-  if (!qid.success || !st.success) return { error: "Invalid request." };
+  if (!qid.success || !st.success) return fail("Invalid request.");
   const b = await getQuotation(qid.data);
-  if (!b) return { error: "Unknown quotation." };
+  if (!b) return fail("Unknown quotation.");
   await setQuotationStatus(qid.data, st.data, me);
   revalidatePath(path(b.inquiry.id));
-  return { ok: `Quotation marked ${st.data}.` };
+  return done(`Quotation marked ${st.data}.`);
+}
+
+/* ------------------------------------------------------------------ CRM Pro ------------------------------------------------------------------ */
+
+const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const hm = z.string().regex(/^\d{2}:\d{2}$/);
+const count = (max: number) => z.coerce.number().int().min(0).max(max);
+const email = z.string().trim().email().max(200);
+
+const editSchema = z.object({
+  name: z.string().trim().min(2, "Enter the name").max(120),
+  email: email.or(z.literal("")),
+  phone: z.string().trim().max(40),
+  pickup: z.string().trim().min(2, "Enter the pickup").max(200),
+  dropoff: z.string().trim().min(2, "Enter the destination").max(200),
+  pickupDate: ymd,
+  pickupTime: hm,
+  tripType: z.enum(["one_way", "round_trip"]),
+  returnDate: ymd.or(z.literal("")),
+  returnTime: hm.or(z.literal("")),
+  adults: count(60).refine((n) => n >= 1, "At least 1 passenger"),
+  children: count(60),
+  largeBags: count(60),
+  smallBags: count(60),
+  vehiclePref: z.string().trim().max(120),
+  flightNo: z.string().trim().max(30),
+  customerNotes: z.string().trim().max(2000),
+});
+
+export async function editBooking(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin();
+  const id = uuid.safeParse(form.get("id"));
+  if (!id.success) return fail("Unknown booking.");
+  const p = editSchema.safeParse(Object.fromEntries([...editSchema.keyof().options].map((k) => [k, form.get(k) ?? ""])));
+  if (!p.success) {
+    const fields: Record<string, string> = {};
+    for (const i of p.error.issues) fields[String(i.path[0])] ??= i.message;
+    return fail("Please fix the highlighted fields.", fields);
+  }
+  const d = p.data;
+  if (!d.email && !d.phone) return fail("Add a phone or an email so you can reach the customer.", { phone: "Phone or email needed" });
+  if (d.tripType === "round_trip" && (!d.returnDate || d.returnDate < d.pickupDate)) return fail("Choose a return date on or after the pickup date.", { returnDate: "Return date needed" });
+  try {
+    await updateBooking(id.data, {
+      name: d.name, email: d.email || null, phone: d.phone || null, pickup: d.pickup, dropoff: d.dropoff, pickupDate: d.pickupDate, pickupTime: d.pickupTime,
+      tripType: d.tripType, returnDate: d.returnDate || null, returnTime: d.returnTime || null, adults: d.adults, children: d.children, largeBags: d.largeBags, smallBags: d.smallBags,
+      vehiclePref: d.vehiclePref || null, flightNo: d.flightNo || null, customerNotes: d.customerNotes || null,
+    }, me);
+  } catch (e) {
+    return fail(/customers_email_uq|duplicate/i.test(String(e)) ? "Another customer already uses that email." : "Could not save the changes.");
+  }
+  revalidatePath(path(id.data));
+  return done("Booking updated.");
+}
+
+export async function saveFollowUp(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin();
+  const id = uuid.safeParse(form.get("id"));
+  const date = ymd.or(z.literal("")).safeParse(form.get("clear") === "1" ? "" : (form.get("date") ?? ""));
+  if (!id.success || !date.success) return fail("Choose a valid date.");
+  await setFollowUp(id.data, date.data || null, me);
+  revalidatePath(path(id.data));
+  return done(date.data ? `Reminder set for ${date.data}.` : "Reminder cleared.");
+}
+
+export async function saveDriverInfo(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin();
+  const id = uuid.safeParse(form.get("id"));
+  if (!id.success) return fail("Unknown booking.");
+  await saveDriver(id.data, { driverName: opt(form, "driverName"), driverPhone: opt(form, "driverPhone"), vehicleModel: opt(form, "vehicleModel"), vehiclePlate: opt(form, "vehiclePlate") }, me);
+  revalidatePath(path(id.data));
+  return done("Driver details saved.");
+}
+
+const payment = z.object({
+  amount: z.string().trim().regex(/^\d{1,9}(\.\d{1,2})?$/, "Enter an amount like 3000").refine((v) => Number(v) > 0, "Amount must be more than 0"),
+  method: z.enum(PAYMENT_KEYS),
+  paidOn: ymd,
+  note: z.string().trim().max(500),
+});
+
+/** Records the payment, issues the PAID receipt, marks the trip completed, and (optionally) emails receipt + thank-you. */
+export async function completeBooking(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin();
+  const id = uuid.safeParse(form.get("id"));
+  if (!id.success) return fail("Unknown booking.");
+  const p = payment.safeParse({ amount: form.get("amount"), method: form.get("method"), paidOn: form.get("paidOn"), note: form.get("note") ?? "" });
+  if (!p.success) {
+    const fields: Record<string, string> = {};
+    for (const i of p.error.issues) fields[String(i.path[0])] ??= i.message;
+    return fail("Please fix the highlighted fields.", fields);
+  }
+  const qid = uuid.safeParse(form.get("quotationId"));
+  let receiptId: string, ref: string;
+  try {
+    const r = await completeTrip(id.data, {
+      amount: p.data.amount, currency: "SAR", method: p.data.method, note: p.data.note || null, quotationId: qid.success ? qid.data : null,
+      paidAt: new Date(`${p.data.paidOn}T12:00:00+03:00`),
+    }, me);
+    receiptId = r.id; ref = r.reference;
+  } catch {
+    return fail("Could not record the payment.");
+  }
+  const parts: string[] = [];
+  const b = await getReceipt(receiptId);
+  if (b && form.get("sendReceipt") === "1") {
+    const to = b.customer.email;
+    const r = await sendReceiptEmail(b, { attemptKey: String(Date.now()) });
+    if (r.status === "accepted" && to) await markReceiptSent(b.receipt.id, to, me);
+    parts.push(mailResult("Receipt email", to, r));
+  }
+  if (b && form.get("sendThanks") === "1") {
+    const to = b.customer.email;
+    const r = await sendThankYouEmail({ inquiry: b.inquiry, customer: b.customer }, { attemptKey: String(Date.now()) });
+    if (r.status === "accepted" && to) await logThankYou(b.inquiry.id, to, me);
+    parts.push(mailResult("Thank-you email", to, r));
+  }
+  revalidatePath(path(id.data));
+  return done(`Trip completed. Receipt ${ref} created. ${parts.join(" ")}`.trim());
+}
+
+export async function resendReceipt(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin();
+  const rid = uuid.safeParse(form.get("receiptId"));
+  if (!rid.success) return fail("Unknown receipt.");
+  const b = await getReceipt(rid.data);
+  if (!b) return fail("Unknown receipt.");
+  if (b.receipt.voidedAt) return fail("This receipt is void.");
+  if (!b.customer.email) return fail("No customer email. Download the PDF and send it on WhatsApp.");
+  const r = await sendReceiptEmail(b, { attemptKey: String(Date.now()) });
+  if (r.status === "accepted") await markReceiptSent(b.receipt.id, b.customer.email, me);
+  revalidatePath(path(b.inquiry.id));
+  revalidatePath("/admin/receipts/");
+  return r.status === "accepted" ? done(mailResult("Receipt email", b.customer.email, r)) : fail(mailResult("Receipt email", b.customer.email, r));
+}
+
+export async function resendThanks(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin();
+  const id = uuid.safeParse(form.get("id"));
+  if (!id.success) return fail("Unknown booking.");
+  const d = await getInquiry(id.data);
+  if (!d) return fail("Unknown booking.");
+  if (!d.customer.email) return fail("No customer email.");
+  const r = await sendThankYouEmail({ inquiry: d.inquiry, customer: d.customer }, { attemptKey: String(Date.now()) });
+  if (r.status === "accepted") await logThankYou(d.inquiry.id, d.customer.email, me);
+  revalidatePath(path(id.data));
+  return r.status === "accepted" ? done(mailResult("Thank-you email", d.customer.email, r)) : fail(mailResult("Thank-you email", d.customer.email, r));
+}
+
+export async function voidReceiptAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin("admin");
+  const rid = uuid.safeParse(form.get("receiptId"));
+  if (!rid.success) return fail("Unknown receipt.");
+  const b = await getReceipt(rid.data);
+  if (!b) return fail("Unknown receipt.");
+  await voidReceipt(rid.data, me);
+  revalidatePath(path(b.inquiry.id));
+  return done("Receipt voided.");
+}
+
+export async function archiveBookingAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin("admin");
+  const id = uuid.safeParse(form.get("id"));
+  if (!id.success) return fail("Unknown booking.");
+  await archiveBooking(id.data, me);
+  revalidatePath("/admin/inquiries/");
+  return done("Booking archived. It is hidden from every list.");
 }
