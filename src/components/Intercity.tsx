@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { servicePath } from "@/lib/site";
 import { getPage } from "@/content/registry";
+import { getPost } from "@/content/blog/posts";
 import type { Locale } from "@/i18n/routing";
 import { SectionHead } from "./SectionHead";
 
@@ -18,10 +19,14 @@ const HOME_ROUTES = [
   "services/intercity-transfers/jeddah-to-taif",
 ];
 
+// Guides that already earn the most impressions in Search Console, linked from the homepage so crawlers reach them in one click.
+const HOME_GUIDES = ["madinah-to-alula-by-road-guide", "how-far-is-alula-from-saudi-cities", "riyadh-to-jeddah-by-road-guide"];
+
 export async function Intercity({ locale }: { locale: Locale }) {
   const t = await getTranslations("intercity");
   // Highest-demand corridors (Phase 1 research) that have their own live, indexable route page.
   const routes = HOME_ROUTES.map(getPage).filter((p) => p !== undefined);
+  const guides = HOME_GUIDES.map(getPost).filter((p) => p !== undefined);
   return (
     <section id="intercity" className="section section--palm" aria-labelledby="intercity-h">
       <div className="wrap split split--rev">
@@ -48,6 +53,16 @@ export async function Intercity({ locale }: { locale: Locale }) {
               <h3>{t("emptyTitle")}</h3>
               <p>{t("emptyText")}</p>
             </div>
+          )}
+          {guides.length > 0 && (
+            <>
+              <h3 className="mini-title">{t("guidesTitle")}</h3>
+              <ul className="chips">
+                {guides.map((g) => (
+                  <li key={g.slug}><Link href={`/blog/${g.slug}/`}>{g.copy[locale].nav}</Link></li>
+                ))}
+              </ul>
+            </>
           )}
           <Link href={servicePath.intercity} className="btn btn--primary btn--lg">{t("cta")}</Link>
         </div>

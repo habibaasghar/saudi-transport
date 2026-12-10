@@ -84,6 +84,12 @@ Known test failures in a clean checkout: enquiry/CRM/PDF tests need Supabase env
    - Reciprocal link: the Madinah guide now lists the distance guide as a related guide.
    - Verified: tsc clean, 25 tests pass, production build OK, audit 514 URLs all 0.
    - Cannot measure yet: the guide is not deployed, so Search Console has no data for it. Check impressions and position 2 and 4 weeks after deploy.
+7c. **GSC read 2026-12-11 and homepage guide links (local, not deployed):**
+   - GSC, 3 months: 53 clicks, 4,087 impressions, CTR 1.3% (was 49 / 3.46K on 9 Dec). Still almost all impressions are AlUla distance queries at positions 8-11; Arabic Jeddah-AlUla queries ("كم ساعة", "المسافة بين جدة والعلا") sit at positions 23-32 (about 90 impressions) even though the page titles already answer them, so the limit is authority, not wording.
+   - Crawl depth check on the live site (`/en/` and `/ar/` each: 257 URLs, 1 at depth 0, 96 at 1, 152 at 2, 8 at 3; none deeper, none unreachable; every URL has 4+ internal links, median 12). Internal structure is not what keeps 174 URLs uncrawled; that is crawl demand.
+   - The homepage linked only to the guide hub, so the guides that earn the impressions were 2 clicks deep. Added a "Road guides" row under the popular routes on the homepage (EN+AR) linking the Madinah-AlUla guide, the AlUla distance guide and the Riyadh-Jeddah guide (`src/components/Intercity.tsx`, `guidesTitle` in messages). Verified: tsc clean, build OK, audit 514 URLs all 0, links present in both languages, layout checked.
+   - Rejected for now: a Saudi road-distance reference page. The route pages disagree slightly across directions (Riyadh-Jeddah 955 vs Jeddah-Riyadh 950, Jeddah-Madinah 404 vs Madinah-Jeddah 400, Dammam-Riyadh 400 vs Riyadh-Dammam 410), so a single table would expose the mismatch. It needs one measured dataset first.
+   - Not built, weak evidence: a Riyadh-to-Jeddah satha route page (one query, 20 impressions, position 44; the heavy city pages already cover it).
 8. Price table rows added (still empty) for the seven route pages that were missing from `PRICE_FROM`, so prices will show on them once the owner supplies numbers. Nothing is published while all values are null.
 
 ## 7. Pricing: exact pages needing price content
