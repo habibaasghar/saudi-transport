@@ -39,7 +39,8 @@ const CROSS_BORDER_RE = /(dubai|abu-dhabi|sharjah|doha|qatar|manama|bahrain|kuwa
 
 /**
  * Coarse page type sent with every event, so leads and WhatsApp clicks can be grouped in GA4 without free text:
- * cross_border | route | airport | city | umrah | vehicle | guide | home | other.
+ * cross_border | route | airport | city | umrah | tourism | event_group | chauffeur | heavy | partner | vehicle | guide | home | other.
+ * The five reporting groups: route (domestic intercity), airport, cross_border, city, guide.
  */
 export function pageGroup(path: string): string {
   const p = path.replace(/^\/(en|ar)(?=\/|$)/, "");
@@ -48,6 +49,11 @@ export function pageGroup(path: string): string {
   if (p.startsWith("/services/airport-transfers")) return "airport";
   if (p.startsWith("/services/city-transport")) return "city";
   if (p.startsWith("/services/umrah-transport")) return "umrah";
+  if (p.startsWith("/services/tourism-transport")) return "tourism";
+  if (/^\/services\/(event|group|special)-transportation/.test(p)) return "event_group";
+  if (p.startsWith("/services/chauffeur-services") || p.startsWith("/luxury-transportation")) return "chauffeur";
+  if (p.startsWith("/services/recovery-heavy-transport")) return "heavy";
+  if (p.includes("partner-registration")) return "partner";
   if (p.startsWith("/fleet")) return "vehicle";
   if (p.startsWith("/blog")) return "guide";
   if (p === "" || p === "/") return "home";
